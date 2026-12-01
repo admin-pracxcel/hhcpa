@@ -151,6 +151,20 @@ const STYLES = `
   line-height: var(--hhcp-text-lh, 1.5);
 }
 
+/*
+ * A list inside the panel. The "hhcp-ab-list" class already carries the
+ * bullets and the item spacing, so this only has to sit the list under the
+ * lead-in and pull the markers inside the panel's padding rather than into
+ * its border.
+ *
+ * No backticks in here — this whole block is a template literal and one would
+ * terminate it. See the warning in AGENTS.md.
+ */
+.hhcp-ab-callout-list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+
 /* ---------- Body image ---------- */
 
 .hhcp-ab-figure {
@@ -573,8 +587,21 @@ function Block({ block }: { block: ArticleBlock }) {
       return (
         <aside className="hhcp-ab-callout">
           <p>
-            <strong>{block.title}</strong> {withLinks(block.text, block.links)}
+            <strong>{block.title}</strong>
+            {block.text !== undefined && (
+              <> {withLinks(block.text, block.links)}</>
+            )}
           </p>
+          {/* A panel whose body is a list, not a sentence — the 000 symptoms
+              on the ED and heart health article. Kept as list items so a
+              reader scanning for one of them finds it on its own line. */}
+          {block.items !== undefined && (
+            <ul className="hhcp-ab-list hhcp-ab-callout-list">
+              {block.items.map((item) => (
+                <li key={item}>{withLinks(item, block.links)}</li>
+              ))}
+            </ul>
+          )}
         </aside>
       );
     case "image":

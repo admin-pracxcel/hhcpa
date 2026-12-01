@@ -85,11 +85,25 @@ export type ArticleBlock =
    * A pull-out panel. The source documents use a blockquote for two distinct
    * jobs — a "quick answer" summary at the top and a support-numbers panel
    * near the end — and both read as asides rather than quotations.
+   *
+   * `items` is for the third job, which arrived with the ED and heart health
+   * article: a blockquote whose body is a bulleted list rather than a
+   * sentence. That one lists the symptoms that mean calling 000, and a reader
+   * scanning a panel for "chest pain" has to be able to find it as a line of
+   * its own. Flattening four emergency symptoms into a run-on sentence to fit
+   * the shape of the type would be the type deciding the clinical content.
+   *
+   * ⚠️ `text` is therefore optional, because that panel has none — its source
+   * is a bold lead-in and four bullets, nothing else. Supply `text`, `items`
+   * or both; a callout with neither renders as a bold line in a bordered box
+   * with nothing in it, which a typecheck cannot see and
+   * `article-links.test.ts` fails on instead.
    */
   | {
       readonly kind: "callout";
       readonly title: string;
-      readonly text: string;
+      readonly text?: string;
+      readonly items?: readonly string[];
       readonly links?: readonly ArticleLink[];
     }
   /** A body image. The hero is separate; these sit between sections. */
@@ -199,6 +213,381 @@ export interface Article {
 }
 
 export const ARTICLES: readonly Article[] = [
+  {
+    /*
+     * Published 2026-12-01 from the supplied markdown. Its own metadata block
+     * gave the slug, meta title, meta description and the three image
+     * filenames with their alt text, and those are used verbatim.
+     *
+     * First in the array because the array's order is the display order —
+     * `articleCards` slices from the front for the homepage teaser.
+     *
+     * No `moneyPage`: not asked for, per the rule in the header. The article
+     * links /mens-health/ in its own closing copy anyway.
+     *
+     * ⚠️ This one names a condition — erectile dysfunction — all the way
+     * through, including in the slug and the meta title, and that is correct.
+     * AHPRA and the TGA draw the line at the medicine, not the condition; see
+     * the header of `restricted-terms.test.ts`. It names no medicine, no class
+     * and no brand, and it promises no outcome: every claim is attributed to a
+     * named Australian source and the three "results vary" qualifiers are the
+     * document's own.
+     */
+    slug: "erectile-dysfunction-and-heart-health",
+    title:
+      "Erectile Dysfunction and Heart Health: The Link Australian Men Should Know",
+    metaTitle: "Erectile Dysfunction and Heart Health | Horizon Health",
+    description:
+      "ED is often an early signal of cardiovascular change. Understand the causes, the link to heart health, and what an assessment covers.",
+    topic: "Men's health",
+    date: "2026-12-01",
+    readTime: "9 min read",
+    image: `${IMAGE_BASE}erectile-dysfunction-causes-heart-health-hero.webp`,
+    imageAlt:
+      "Illustrated terracotta heart with branching sage and blue lines resembling blood vessels",
+    blocks: [
+      {
+        kind: "p",
+        text: "You notice your erections are not as reliable as they used to be, and you end up searching at midnight for answers. Is it stress, age, or something deeper? This article explains the main erectile dysfunction causes, how ED and heart disease can be connected, and what a sensible check involves.",
+      },
+      {
+        kind: "p",
+        text: "Erectile dysfunction (ED) in Australia is common, and many men worry about it quietly. Everyone's situation differs, so treat this as general information and not a diagnosis.",
+      },
+      { kind: "h2", text: "Erectile dysfunction causes: the short answer" },
+      {
+        kind: "callout",
+        title: "Quick answer:",
+        text: "ED usually has more than one cause. Blood vessel problems, type 2 diabetes, high blood pressure, high cholesterol, hormones, nerves, some medicines, stress and lifestyle can all play a part. The blood vessels that supply the penis are small, so ED can sometimes appear before other signs of heart disease. That is why ongoing ED deserves a proper check.",
+      },
+      {
+        kind: "p",
+        text: "ED means ongoing difficulty getting or keeping an erection firm enough for sex. An occasional off night is common and not automatically a concern.",
+      },
+      {
+        kind: "p",
+        text: "About 1 in 5 Australian men aged 40 and over report moderate or severe ED (Source: Healthy Male, 2024; Sax Institute, 2013). Estimates vary because studies count ED differently, and healthdirect reports up to 2 in 3 men over 45 (Source: healthdirect, 2023). Either way, erectile dysfunction in Australia is common enough that you are far from alone.",
+      },
+      { kind: "h2", text: "What causes erectile dysfunction?" },
+      {
+        kind: "p",
+        text: "An erection needs healthy blood flow, working nerves, a signal from the brain and a settled mind (Source: Healthy Male, 2024). When one of these is off, ED can follow, and often more than one is involved.",
+      },
+      {
+        kind: "table",
+        head: [
+          "Cause group",
+          "Common examples",
+          "What a practitioner may check",
+        ],
+        rows: [
+          [
+            "Blood vessels",
+            "Atherosclerosis, high blood pressure, high cholesterol",
+            "Blood pressure, cholesterol, heart risk",
+          ],
+          ["Metabolic", "Type 2 diabetes, excess weight", "Blood glucose, weight"],
+          [
+            "Hormones and nerves",
+            "Low testosterone, nerve injury, pelvic surgery",
+            "History, targeted tests",
+          ],
+          [
+            "Mind and mood",
+            "Stress, performance worry, depression, relationship strain",
+            "Mood, sleep, stress",
+          ],
+          [
+            "Lifestyle",
+            "Smoking, heavy alcohol use, inactivity",
+            "Daily habits",
+          ],
+          [
+            "Medicines",
+            "Some prescription and over-the-counter products",
+            "Full medicines review",
+          ],
+        ],
+      },
+      {
+        kind: "p",
+        text: "These erectile dysfunction causes often overlap, which is why a single explanation is rare. healthdirect describes ED as usually a mix of physical and psychological factors (Source: healthdirect, 2023).",
+      },
+      { kind: "h3", text: "Blood vessel and heart-related causes" },
+      {
+        kind: "p",
+        text: "Vascular causes of ED are common. Over time, plaque can build up in artery walls (atherosclerosis) and limit blood flow to the heart, brain and penis (Source: Healthy Male, 2024).",
+      },
+      {
+        kind: "p",
+        text: "Your blood vessels need a healthy inner lining (the endothelium) to widen when needed. Poor endothelial function, called endothelial dysfunction, is thought to be one link between ED and heart disease (Source: Jackson et al., International Journal of Clinical Practice, 2013).",
+      },
+      { kind: "h3", text: "Diabetes, blood pressure and cholesterol" },
+      {
+        kind: "p",
+        text: "Type 2 diabetes, high blood pressure and high cholesterol can damage blood vessels and nerves over time. You are more than twice as likely to have ED if you have diabetes (Source: Healthy Male, 2026). Raised blood pressure or cholesterol often causes no symptoms, so a simple check is the only way to know.",
+      },
+      { kind: "h3", text: "Hormones, nerves and some medicines" },
+      {
+        kind: "p",
+        text: "Low testosterone can be involved for some men, and a practitioner can check whether it is relevant to you. Some medicines can also affect erections, so never stop a medicine without advice from your practitioner.",
+      },
+      { kind: "h3", text: "Stress, anxiety, mood and relationships" },
+      {
+        kind: "p",
+        text: "Worry about erections can make them harder to get, which feeds more worry. Ten to Men, a large Australian study, linked sexual difficulties to mental health conditions (Source: Ten to Men, BMC Public Health, 2016).",
+      },
+      { kind: "h3", text: "Smoking, alcohol, weight and inactivity" },
+      {
+        kind: "p",
+        text: "The same study linked sexual difficulties to smoking, harmful alcohol use and drug use (Source: Ten to Men, BMC Public Health, 2016).",
+      },
+      {
+        kind: "h2",
+        text: "Why erectile dysfunction and heart health are linked",
+      },
+      {
+        kind: "image",
+        src: `${IMAGE_BASE}erectile-dysfunction-heart-link-small-arteries.webp`,
+        alt: "Illustration comparing a wide blood vessel with a much narrower one",
+      },
+      {
+        kind: "p",
+        text: "The process that narrows arteries around the heart can also affect the smaller arteries in the penis. So ED can be an early sign that your blood vessels are under strain.",
+      },
+      {
+        kind: "p",
+        text: "The arteries supplying the penis are only about 1 to 2 mm wide, so problems can show up there first. Research cited by Healthy Male suggests ED can appear two to three years before cardiovascular symptoms, and three to five years before an event such as a heart attack or stroke (Source: Healthy Male, 2024).",
+      },
+      {
+        kind: "p",
+        text: "This is a general pattern, not a timetable for any one man. Individual circumstances differ, so speak with a registered health practitioner about your own situation. Read Healthy Male's explainer on ED and cardiovascular disease for more detail.",
+        links: [
+          {
+            text: "Healthy Male's explainer on ED and cardiovascular disease",
+            href: "https://healthymale.org.au/health-article/why-erectile-dysfunction-is-a-major-red-flag-for-cardiovascular-disease",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "Shared risk factors help explain why some erectile dysfunction causes overlap with heart disease risk. These include high blood pressure, high cholesterol, smoking, excess weight and inactivity. ED does not mean you have heart disease. It means your wider health deserves a look.",
+      },
+      {
+        kind: "h2",
+        text: "What Australian research found about ED and heart disease",
+      },
+      {
+        kind: "p",
+        text: "The largest Australian study found that the more severe a man's ED, the higher his risk of heart-related hospital admission and death during follow-up.",
+      },
+      {
+        kind: "p",
+        text: "The 45 and Up Study followed about 95,000 men aged 45 and over for two to three years, and risk rose step by step with ED severity (Source: Banks et al., PLOS Medicine, 2013). You can read the full 45 and Up Study paper in PLOS Medicine.",
+        links: [
+          {
+            text: "45 and Up Study paper in PLOS Medicine",
+            href: "https://doi.org/10.1371/journal.pmed.1001372",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "Among men with no previous cardiovascular disease, severe ED was linked to about a 60% higher risk of hospital admission for ischaemic heart disease and about a 93% higher risk of death from any cause during follow-up, compared with no ED (Source: Banks et al., PLOS Medicine, 2013). The lead researcher says ED is more likely a signal of “silent” heart disease than a cause (Source: Sax Institute, 2013).",
+      },
+      {
+        kind: "callout",
+        title: "How to read these numbers:",
+        text: "The study shows a link, not proof that ED causes heart disease. A higher relative risk is not a prediction for you, so speak with a registered health practitioner about your own situation. The data is from 2013, so newer research may add detail.",
+      },
+      {
+        kind: "p",
+        text: "Heart disease is a major issue for Australian men. Cardiovascular disease was the underlying cause of 42,300 deaths in 2024, or 23% of all deaths. Coronary heart disease was the single biggest cause of disease burden for men that year (Source: AIHW, 2026).",
+      },
+      {
+        kind: "p",
+        text: "In 2022 to 24, 7.3% of men reported cardiovascular disease, compared with 5.5% of women (Source: AIHW, 2026). See AIHW's heart, stroke and vascular disease data for the full picture.",
+        links: [
+          {
+            text: "AIHW's heart, stroke and vascular disease data",
+            href: "https://www.aihw.gov.au/reports/heart-stroke-vascular-diseases/hsvd-facts/contents/summary",
+          },
+        ],
+      },
+      {
+        kind: "h2",
+        text: "Who should pay closer attention to ED risk factors?",
+      },
+      {
+        kind: "p",
+        text: "Any man with ongoing ED deserves attention, but some ED risk factors raise the stakes. These include diabetes, high blood pressure, high cholesterol, smoking and a family history of heart disease.",
+      },
+      {
+        kind: "table",
+        head: ["You cannot change", "You may be able to change"],
+        rows: [
+          ["Age", "High blood pressure"],
+          [
+            "Being male (men generally carry higher heart risk)",
+            "High cholesterol",
+          ],
+          ["Family history", "Smoking"],
+          [
+            "Aboriginal and Torres Strait Islander background (higher reported rates of heart, stroke and vascular disease)",
+            "Excess weight, inactivity, heavy alcohol use, poor diet",
+          ],
+        ],
+      },
+      { kind: "p", text: "(Source: Healthy Male, 2024)" },
+      {
+        kind: "p",
+        text: "ED is not only an older man's issue. Up to 10% of men under 40 are affected (Source: Healthy Male, 2026).",
+      },
+      {
+        kind: "p",
+        text: "Heart Foundation Australia describes the Heart Health Check as a Medicare-funded heart risk assessment through general practice (Source: Heart Foundation Australia, 2026). Eligibility depends on your age and background, and Aboriginal and Torres Strait Islander people can qualify from a younger age, so ask your GP.",
+      },
+      {
+        kind: "h2",
+        text: "When to see a doctor about ED, and when it is an emergency",
+      },
+      {
+        kind: "p",
+        text: "See a doctor if ED keeps happening, worries you, or comes with other symptoms. A practitioner can help work out your erectile dysfunction causes. Call 000 for chest pain or signs of a stroke.",
+      },
+      {
+        kind: "callout",
+        title: "Call 000 straight away if you have:",
+        items: [
+          "Chest pain, pressure or tightness",
+          "Severe shortness of breath",
+          "Pain spreading to your arm, jaw or back",
+          "Sudden weakness, a drooping face or trouble speaking",
+        ],
+      },
+      { kind: "p", text: "**Book a check soon if:**" },
+      {
+        kind: "ul",
+        items: [
+          "ED keeps happening or worries you",
+          "ED comes with chest tightness or breathlessness when you exert yourself",
+          "You also have diabetes, high blood pressure, high cholesterol or a family history of heart disease",
+          "ED started after you began a new medicine (do not stop it without advice)",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Many men wait. Only 30% of Australian men aged 40 and over with moderate to severe ED had discussed it with a health professional, and men in rural or regional areas were less likely to receive treatment (Source: Healthy Male, 2024).",
+      },
+      {
+        kind: "p",
+        text: "If low mood or anxiety is weighing on you, tell your practitioner. If you are in crisis, call Lifeline on 13 11 14, Beyond Blue on 1300 22 4636 or MensLine Australia on 1300 78 99 78. Free 24-hour nurse advice is available from healthdirect on 1800 022 222 (Source: healthdirect, 2023). In Queensland, call 13 HEALTH (13 43 25 84).",
+      },
+      { kind: "h2", text: "What a heart-aware ED check can involve" },
+      {
+        kind: "image",
+        src: `${IMAGE_BASE}erectile-dysfunction-heart-aware-check-steps.webp`,
+        alt: "Five simple icons showing steps in a heart-aware health check",
+      },
+      {
+        kind: "p",
+        text: "A good check looks at your whole health, not only your erections. It usually covers your history, medicines, blood pressure and some blood tests.",
+      },
+      {
+        kind: "ol",
+        items: [
+          "**Talk through your history and medicines.** Cover when ED started, your mood, sleep, alcohol, smoking and family history, plus every medicine you take, including heart medicines and supplements.",
+          "**Check blood pressure and weight.** These need an in-person or home reading.",
+          "**Look for erectile dysfunction causes with tests.** This may include cholesterol and blood glucose, and hormone tests only where clinically appropriate. Your practitioner can arrange pathology and imaging referrals, and you can share results through My Health Record.",
+          "**Estimate your heart risk.** A Heart Health Check through a general practice uses an absolute cardiovascular risk calculator to estimate your chance of a heart attack or stroke (Source: Heart Foundation Australia, 2026).",
+          "**Agree on the next steps.** These may include lifestyle changes, support for stress or mood, further tests or a referral.",
+        ],
+        links: [
+          {
+            text: "pathology and imaging referrals",
+            href: "/online-doctor/pathology-imaging-referrals/",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "Telehealth suits a first conversation and arranging tests, but it cannot measure your blood pressure or record an ECG on its own, so some men need an in-person review. If you are new to it, see how a telehealth consultation works.",
+        links: [
+          {
+            text: "how a telehealth consultation works",
+            href: "/how-it-works/",
+          },
+        ],
+      },
+      { kind: "h2", text: "What helps both your heart and your erections" },
+      {
+        kind: "p",
+        text: "The habits that protect your heart also look after your blood vessels more broadly, so they may support erectile function too. Healthy Male names smoking, heavy alcohol use, excess weight, inactivity and poor diet as changeable risk factors (Source: Healthy Male, 2024).",
+      },
+      {
+        kind: "ul",
+        items: [
+          "Move your body regularly",
+          "Quit smoking",
+          "Keep alcohol in check",
+          "Work towards a healthy weight",
+          "Eat a balanced diet",
+          "Protect your sleep and manage stress",
+          "Know your blood pressure, cholesterol and blood glucose",
+        ],
+      },
+      {
+        kind: "p",
+        text: "For more on sleep, see our article on why sleep is essential for overall health.",
+        links: [
+          {
+            text: "why sleep is essential for overall health",
+            href: "/article/why-sleep-is-essential-for-chronic-pain-weight-and-overall-health/",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "Results vary and individual circumstances differ. Speak with a registered health practitioner before making big changes, especially if you have a heart condition or take regular medicines. You can find more in our men's health information.",
+        links: [{ text: "men's health information", href: "/mens-health/" }],
+      },
+      {
+        kind: "p",
+        text: "If you would like to talk through your situation with a registered doctor or nurse practitioner in Australia, the team at Horizon Health Care Partners is happy to help.",
+        links: [{ text: "Horizon Health Care Partners", href: "/" }],
+      },
+      { kind: "h2", text: "Frequently asked questions" },
+      {
+        kind: "faq",
+        items: [
+          {
+            q: "Is erectile dysfunction a sign of heart problems?",
+            a: "It can be. ED and heart disease share causes, such as narrowed blood vessels and high blood pressure. In a large Australian study, men with more severe ED had a higher risk of heart-related hospital admission (Source: Banks et al., PLOS Medicine, 2013). ED does not mean you have heart disease, but ongoing ED is worth raising with a registered health practitioner.",
+          },
+          {
+            q: "What causes ED in younger men?",
+            a: "Stress, anxiety, low mood, alcohol, smoking and relationship strain can all contribute. Physical causes such as blood vessels, hormone or blood sugar problems can also occur. Ten to Men found sexual difficulties affect men of all ages (Source: Ten to Men, BMC Public Health, 2016). A practitioner can help work out which causes apply to you.",
+          },
+          {
+            q: "Can ED be reversed?",
+            a: "It depends on the cause. When stress, alcohol, smoking, weight or inactivity play a part, changing them may support erectile function for some men. Other causes need medical assessment. Results vary and individual circumstances differ, so no outcome can be promised. A registered health practitioner can talk through what may apply to you.",
+          },
+          {
+            q: "Should I see a doctor about ED?",
+            a: "Yes, if it keeps happening, worries you, or comes with symptoms such as chest tightness or breathlessness on effort. An occasional off night is common. Only 30% of Australian men aged 40 and over with moderate to severe ED had discussed it with a health professional (Source: Healthy Male, 2024). For chest pain or stroke signs, call 000.",
+          },
+          {
+            q: "Can ED be assessed through telehealth?",
+            a: "Telehealth suits a first conversation about your history, medicines and symptoms, and it can be used to arrange tests. It cannot replace an in-person blood pressure check or ECG when you need one. Individual circumstances differ, so a registered health practitioner can advise on the right approach for you.",
+          },
+        ],
+      },
+      {
+        kind: "note",
+        text: "This article offers general information only and is not medical advice or a diagnosis. Individual circumstances vary, so speak with a registered health practitioner about your own situation.",
+      },
+    ],
+  },
   {
     /*
      * Published 2026-10-29 from the supplied markdown. Slug, meta title, meta
