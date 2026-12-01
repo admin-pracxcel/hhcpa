@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 import { POST } from "./route";
 import { REQUIRED_CONSENT_IDS } from "@/content/quiz";
+import { MARKETING_CONSENT_VERSION } from "@/content/consent";
 
 /*
  * Every form now posts a reCAPTCHA token and every route verifies it before
@@ -266,6 +267,54 @@ describe("second-stage submissions", () => {
       request({ stage: "discharge", recaptchaToken: "test-token:discharge", intake: { a: 1 } }),
     );
     expect(response.status).toBe(400);
+  });
+
+  describe("the discharge form's marketing consent", () => {
+    /* `sent()` is a Record<string, unknown>, so the nested block needs a
+       shape before it can be read field by field. */
+    const marketing = () =>
+      (sent().consents as { marketing: Record<string, unknown> }).marketing;
+
+    const discharge = (extra: Record<string, unknown>) =>
+      request({
+        stage: "discharge",
+        recaptchaToken: "test-token:discharge",
+        submissionId: "sub-mc",
+        intake: { answers: { email: "a@b.co" } },
+        ...extra,
+      });
+
+    it("forwards a tick with the wording it was given against", async () => {
+      await POST(discharge({ marketingConsent: true }));
+      expect(marketing().given).toBe(true);
+      expect(marketing().version).toBe(MARKETING_CONSENT_VERSION);
+      expect(marketing().required).toBe(false);
+    });
+
+    it("sends false when unticked, and refuses anything but a real true", async () => {
+      await POST(discharge({}));
+      expect(marketing().given).toBe(false);
+      await POST(discharge({ marketingConsent: "true" }));
+      expect(marketing().given).toBe(false);
+    });
+
+    it("ignores a version claimed by the browser", async () => {
+      await POST(
+        discharge({
+          marketingConsent: true,
+          marketingConsentVersion: "1999-01-01",
+        }),
+      );
+      expect(marketing().version).toBe(MARKETING_CONSENT_VERSION);
+    });
+
+    it("keeps the consent out of the clinical bucket", async () => {
+      /* `clinical` is where the health information goes. A marketing
+         consent is administrative and must not be filed with it. */
+      await POST(discharge({ marketingConsent: true }));
+      expect(JSON.stringify(sent().clinical)).not.toContain("marketing");
+      expect(marketing().given).toBe(true);
+    });
   });
 
 });

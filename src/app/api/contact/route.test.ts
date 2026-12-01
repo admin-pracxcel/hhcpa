@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 import { POST } from "./route";
+import { MARKETING_CONSENT_VERSION } from "@/content/consent";
 
 /*
  * Every form now posts a reCAPTCHA token and every route verifies it before
@@ -117,6 +118,56 @@ describe("POST /api/contact", () => {
   it("builds an E.164 number from the dial code and the digits", async () => {
     await POST(request(valid));
     expect(sent().phoneE164).toBe("+61412345678");
+  });
+
+  describe("the marketing consent", () => {
+    it("forwards a tick, stamped with the wording it was given against", async () => {
+      await POST(request({ ...valid, marketingConsent: true }));
+      expect(sent().consents.marketing.given).toBe(true);
+      expect(sent().consents.marketing.version).toBe(MARKETING_CONSENT_VERSION);
+      expect(sent().consents.marketing.required).toBe(false);
+      expect(sent().consents.marketing.at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    });
+
+    it("sends false when it is left unticked, rather than nothing", async () => {
+      /* n8n has to tell "declined" from "this submission predates the
+         checkbox". An absent key says neither. */
+      await POST(request(valid));
+      expect(sent().consents.marketing.given).toBe(false);
+      expect(Object.hasOwn(sent().consents, "marketing")).toBe(true);
+    });
+
+    it("refuses anything but a real true", async () => {
+      /* It is the record of what someone agreed to. A browser must not be
+         able to bank a consent by sending the string "true". */
+      for (const value of ["true", 1, {}, "yes"]) {
+        await POST(request({ ...valid, marketingConsent: value }));
+        expect(sent().consents.marketing.given, JSON.stringify(value)).toBe(
+          false,
+        );
+      }
+    });
+
+    it("ignores a version claimed by the browser", async () => {
+      /* Consent against wording that was never on screen is not consent. */
+      await POST(
+        request({
+          ...valid,
+          marketingConsent: true,
+          marketingConsentVersion: "1999-01-01",
+        }),
+      );
+      expect(sent().consents.marketing.version).toBe(
+        MARKETING_CONSENT_VERSION,
+      );
+    });
+
+    it("sends it under the same key the quiz uses", async () => {
+      /* Tellix reads consents.marketing.given on the quiz. It must read the
+         same path here, or a contact lead that ticked is invisible to it. */
+      await POST(request({ ...valid, marketingConsent: true }));
+      expect(sent().consents).toHaveProperty("marketing.given", true);
+    });
   });
 
   it("rejects a submission missing required fields, naming them", async () => {

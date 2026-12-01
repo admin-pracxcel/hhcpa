@@ -26,6 +26,7 @@ import {
   verifyRecaptcha,
 } from "@/lib/recaptcha-verify";
 import { CLINIC } from "@/content/clinic";
+import { marketingConsentBlock } from "@/lib/consent-record";
 
 const DEFAULT_WEBHOOK_URL =
   "https://n8n.pracxcel.com.au/webhook/hhcpa-contact";
@@ -132,6 +133,13 @@ export async function POST(request: Request) {
     phoneDial,
     phoneE164: phone === "" ? "" : `${phoneDial}${phone.replace(/[^\d]/g, "")}`,
     message,
+
+    /*
+     * The optional marketing consent, under the same key and in the same
+     * shape the quiz sends, so Tellix reads `consents.marketing.given` here
+     * exactly as it does there. See lib/consent-record.ts.
+     */
+    consents: marketingConsentBlock(payload.marketingConsent, now),
 
     /* Where the visitor is, guessed from their browser, not where they dial. */
     leadCountry: clean(payload.leadCountry),

@@ -260,4 +260,60 @@ describe("discharge letter form", () => {
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(dialog.getAttribute("aria-labelledby")).toBe("hhcp-dlc-question");
   });
+
+  describe("the marketing consent", () => {
+    const consent = () =>
+      screen.getByRole("checkbox", { name: /marketing by text message/i });
+
+    const submitTransferring = async () => {
+      complete();
+      fireEvent.click(await screen.findByRole("button", { name: TRANSFERRING }));
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+      return JSON.parse(String(fetchMock.mock.calls[0][1].body));
+    };
+
+    it("is optional, and unticked to begin with", () => {
+      render(<DischargeLetterForm />);
+      const box = consent() as HTMLInputElement;
+      expect(box.checked).toBe(false);
+      expect(box.required).toBe(false);
+    });
+
+    it("lets the form submit without it, and says so in the payload", async () => {
+      /* The whole point. This form transfers someone's medical records; it
+         must never be the marketing tick that stops them. */
+      render(<DischargeLetterForm />);
+      fill();
+      const body = await submitTransferring();
+      expect(body.marketingConsent).toBe(false);
+    });
+
+    it("sends true when it is ticked", async () => {
+      render(<DischargeLetterForm />);
+      fill();
+      fireEvent.click(consent());
+      const body = await submitTransferring();
+      expect(body.marketingConsent).toBe(true);
+    });
+
+    it("keeps it out of the clinical intake", async () => {
+      render(<DischargeLetterForm />);
+      fill();
+      fireEvent.click(consent());
+      const body = await submitTransferring();
+      expect(JSON.stringify(body.intake)).not.toContain("marketing");
+    });
+
+    it("says in words that it changes nothing about the enquiry", async () => {
+      /*
+       * This form carries a 15% offer. If a reader cannot tell the tick and
+       * the discount are unrelated, the consent is not freely given and is
+       * worth nothing — so the sentence has to say so itself.
+       */
+      render(<DischargeLetterForm />);
+      expect(consent().closest("label")?.textContent).toMatch(
+        /will not affect my enquiry/i,
+      );
+    });
+  });
 });

@@ -35,6 +35,11 @@ import { findCountry } from "@/content/countries";
 import { getLeadFields } from "@/lib/lead-fields";
 import { cn } from "@/lib/utils";
 import { PhoneField } from "./PhoneField";
+import { MarketingConsent } from "./MarketingConsent";
+import {
+  MARKETING_CONSENT_FIELD,
+  MARKETING_CONSENT_VERSION,
+} from "@/content/consent";
 import { primeRecaptcha, recaptchaToken } from "@/lib/recaptcha";
 import { RecaptchaNotice } from "@/components/RecaptchaNotice";
 
@@ -299,6 +304,12 @@ export function ContactSection({
           phoneDial: phoneCountry.dial,
           message: value("message"),
           company: value("company"),
+          /* Optional, so an unticked box sends false rather than nothing —
+             n8n needs to tell "declined" from "this form predates the
+             checkbox". The version travels with it so the tick can be shown
+             to be a tick against today's wording. */
+          marketingConsent: data.get(MARKETING_CONSENT_FIELD) !== null,
+          marketingConsentVersion: MARKETING_CONSENT_VERSION,
           /* Lead country, source and page path — the same three every form
              sends. The date is stamped in the route, not here. */
           ...getLeadFields(),
@@ -464,6 +475,17 @@ export function ContactSection({
                 symptoms will actually read it. */}
             <p className="hhcp-form-note font-dm-sans">{formNote}</p>
           </div>
+
+          {/*
+            Last thing before the button, which is where an optional consent
+            belongs: the enquiry is already written by the time it is read, so
+            it cannot be mistaken for something standing between the visitor
+            and sending. It sits below the phone field's "We may text you
+            about your enquiry." hint on purpose — that line says service
+            texts happen either way, this one says marketing only if asked
+            for, and the pair is what makes the tick mean anything.
+          */}
+          <MarketingConsent />
 
           {/* Honeypot: no human sees it, bots fill everything. Hidden from
               assistive tech too, so nobody is asked to complete it. */}

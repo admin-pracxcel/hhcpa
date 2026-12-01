@@ -47,6 +47,11 @@ import { getLeadFields } from "@/lib/lead-fields";
 import { toReadable } from "@/lib/readable";
 import { DISCHARGE_FORM, DISCHARGE_PAGE } from "@/content/services/discharge";
 import { PhoneField } from "./PhoneField";
+import { MarketingConsent } from "./MarketingConsent";
+import {
+  MARKETING_CONSENT_FIELD,
+  MARKETING_CONSENT_VERSION,
+} from "@/content/consent";
 import { primeRecaptcha, recaptchaToken } from "@/lib/recaptcha";
 import { RecaptchaNotice } from "@/components/RecaptchaNotice";
 
@@ -156,6 +161,12 @@ const STYLES = `
 }
 
 .hhcp-dl-file-button:hover { background: var(--hhcp-primary, #013126); color: var(--hhcp-action, #58eda2); }
+
+/* Same gap the submit takes below it, so the consent sits with the fields
+   rather than looking attached to the button. */
+.hhcp-dl-consent {
+  margin-top: var(--hhcp-space-m, 30px);
+}
 
 .hhcp-dl-submit {
   width: 100%;
@@ -544,6 +555,16 @@ export function DischargeLetterForm() {
           stage: "discharge",
           submissionId: crypto.randomUUID(),
           service: "Transfer your care",
+          /*
+           * Top level, in the same two names the contact form uses, so n8n
+           * sees one shape for a consent across the site.
+           *
+           * Deliberately NOT inside `intake`. That becomes `clinical` in the
+           * payload, which is the sensitive bucket; a marketing consent is
+           * administrative and does not belong in it.
+           */
+          marketingConsent: data.get(MARKETING_CONSENT_FIELD) !== null,
+          marketingConsentVersion: MARKETING_CONSENT_VERSION,
           /* Lead country, source and page path — the same three every form
              sends. This form had none of them. */
           ...getLeadFields(),
@@ -712,6 +733,16 @@ export function DischargeLetterForm() {
             <textarea id="dl-help" name="help" className="hhcp-dl-textarea" />
           </div>
         </div>
+
+        {/*
+          Above the button, and so above DISCHARGE_FORM.offer, which sits
+          below it. That ordering is the point: the 15% line and this consent
+          are unrelated, and the submit button between them is the clearest
+          way to say so without a divider nobody reads. The sentence says it
+          outright as well — see content/consent.ts on why this form needed
+          that more than the contact form did.
+        */}
+        <MarketingConsent className="hhcp-dl-consent" />
 
         {problem !== "" && (
           <p className="hhcp-dl-problem font-dm-sans" role="alert">
