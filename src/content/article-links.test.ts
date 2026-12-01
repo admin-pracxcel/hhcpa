@@ -22,7 +22,9 @@ function textOf(block: ArticleBlock): string {
   /* A callout may be a lead-in and a list with no sentence of its own, so
      both halves count as copy a link can be anchored in. */
   if (block.kind === "callout") {
-    return [block.text ?? "", ...(block.items ?? [])].join(" ");
+    return [block.text ?? "", ...(block.items ?? []), block.footer ?? ""].join(
+      " ",
+    );
   }
   if (block.kind === "p") return block.text;
   return "";
@@ -248,16 +250,19 @@ describe("article titles", () => {
 
   it("gives every callout a body, as text or as a list", () => {
     /*
-     * `text` and `items` are both optional on a callout, because the sources
-     * use the panel three ways: a sentence, a list, or a lead-in and a list.
-     * What none of them is, is a title alone — that renders as a bold line in
-     * a bordered box with nothing in it, and it is invisible to a typecheck.
+     * `text`, `items` and `footer` are all optional on a callout, because the
+     * sources use the panel four ways: a sentence, a list, a lead-in and a
+     * list, or a list and a closing instruction. What none of them is, is a
+     * title alone — that renders as a bold line in a bordered box with
+     * nothing in it, and it is invisible to a typecheck.
      */
     for (const article of ARTICLES) {
       for (const block of article.blocks) {
         if (block.kind !== "callout") continue;
         expect(
-          block.text !== undefined || block.items !== undefined,
+          block.text !== undefined ||
+            block.items !== undefined ||
+            block.footer !== undefined,
           `${article.slug}: callout "${block.title}" has no body`,
         ).toBe(true);
         expect(

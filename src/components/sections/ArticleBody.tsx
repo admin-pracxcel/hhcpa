@@ -165,6 +165,17 @@ const STYLES = `
   padding-left: 20px;
 }
 
+/*
+ * The line after the list. Same spacing off the list as the list takes off
+ * the lead-in, so the three parts read as one panel.
+ *
+ * Qualified with the element, because the rule above sets margin 0 on every
+ * p in a callout and a lone class would lose to it on specificity.
+ */
+p.hhcp-ab-callout-footer {
+  margin-top: 10px;
+}
+
 /* ---------- Body image ---------- */
 
 .hhcp-ab-figure {
@@ -601,6 +612,13 @@ function Block({ block }: { block: ArticleBlock }) {
                 <li key={item}>{withLinks(item, block.links)}</li>
               ))}
             </ul>
+          )}
+          {/* After the list, not before it: the red-flag panel names the
+              symptoms and then says to call 000. */}
+          {block.footer !== undefined && (
+            <p className="hhcp-ab-callout-footer">
+              {withLinks(block.footer, block.links)}
+            </p>
           )}
         </aside>
       );

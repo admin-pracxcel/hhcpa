@@ -98,12 +98,19 @@ export type ArticleBlock =
    * or both; a callout with neither renders as a bold line in a bordered box
    * with nothing in it, which a typecheck cannot see and
    * `article-links.test.ts` fails on instead.
+   *
+   * `footer` is a line that follows the list. The anxiety article's red-flag
+   * panel ends "Call 000 and ask for an ambulance", and the order is the
+   * point: the symptoms first, then what to do about them. Folding that into
+   * `text` would print the instruction before the reader knows what it is
+   * for.
    */
   | {
       readonly kind: "callout";
       readonly title: string;
       readonly text?: string;
       readonly items?: readonly string[];
+      readonly footer?: string;
       readonly links?: readonly ArticleLink[];
     }
   /** A body image. The hero is separate; these sit between sections. */
@@ -215,12 +222,362 @@ export interface Article {
 export const ARTICLES: readonly Article[] = [
   {
     /*
+     * Published 2026-12-01 from the supplied markdown, alongside the ED and
+     * heart health article below. Slug, meta title, meta description and the
+     * three image filenames with their alt text are the document's own.
+     *
+     * First in the array because the array's order is the display order —
+     * `articleCards` slices from the front for the homepage teaser. Both of
+     * today's carry the same date, so nothing but this order separates them.
+     *
+     * No `moneyPage`: not asked for. It links /online-doctor/mental-health/
+     * in its own closing copy.
+     *
+     * ⚠️ This article carries emergency instructions in two places — the
+     * panel above the first heading and the red-flag panel in "When it might
+     * not be anxiety" — and both say to call 000 for chest pain. That is the
+     * document's own structure and the repetition is deliberate: a reader who
+     * lands mid-article from search must not have to scroll up to find it.
+     * Do not consolidate them.
+     *
+     * The crisis numbers (Lifeline 13 11 14, Beyond Blue 1300 22 4636,
+     * Medicare Mental Health 1800 595 212) are the document's. If one changes
+     * it changes here, not in a component.
+     */
+    slug: "physical-symptoms-of-anxiety",
+    title: "The Physical Symptoms of Anxiety People Often Miss",
+    metaTitle: "Physical Symptoms of Anxiety You Might Be Missing (2026)",
+    description:
+      "Physical symptoms of anxiety can hide in your gut, muscles and sleep. Spot the easy-to-miss signs, the red flags needing urgent care, and your next steps.",
+    topic: "Mental health",
+    date: "2026-12-01",
+    readTime: "8 min read",
+    image: `${IMAGE_BASE}physical-symptoms-of-anxiety-hero.webp`,
+    imageAlt:
+      "Sunlit eucalyptus leaves with soft green tones against a blurred bushland background",
+    blocks: [
+      {
+        kind: "p",
+        text: "Your stomach knots before work, your chest feels tight, and your hands tingle, yet you don't feel worried. It is easy to wonder what is going on. This guide covers the physical symptoms of anxiety that people often miss, when to get urgent help instead, and where to find support in Australia.",
+      },
+      {
+        kind: "callout",
+        title: "Urgent:",
+        text: "call 000 and ask for an ambulance if your chest pain is severe, getting worse or has lasted more than 10 minutes, or you are unsure of the cause (Source: Healthdirect, 2024). In crisis? Call Lifeline on 13 11 14 or Beyond Blue on 1300 22 4636.",
+      },
+      {
+        kind: "callout",
+        title: "Quick answer:",
+        text: "Anxiety can cause body symptoms such as a racing heart, a churning stomach, muscle tension, tingling, tiredness and poor sleep. Many people notice these before they notice worry. Only a registered health practitioner can tell you what is causing them.",
+      },
+      { kind: "h2", text: "Why anxiety shows up in your body" },
+      {
+        kind: "p",
+        text: "Anxiety switches on your body's fight-or-flight response, so physical symptoms of anxiety are a normal part of it, not a sign you are imagining things. When your brain senses a threat, it releases adrenaline. Your autonomic nervous system then speeds up your heart and breathing and tightens your muscles.",
+      },
+      {
+        kind: "p",
+        text: "Anxiety is common. The National Study of Mental Health and Wellbeing found that 17.2% of Australians aged 16 to 85 had an anxiety disorder in the past 12 months, the most common group of mental disorders (Source: ABS, 2023).",
+        links: [
+          {
+            text: "National Study of Mental Health and Wellbeing",
+            href: "https://www.abs.gov.au/statistics/health/mental-health/national-study-mental-health-and-wellbeing/latest-release",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "Women were affected more than men, at 21.1% compared with 13.3% (Source: ABS, 2023, via Beyond Blue). Among 16 to 24 year olds, almost half of young women (45.5%) and one third of young men (32.4%) had a mental disorder, with anxiety the most common (Source: ABS, 2023).",
+      },
+      {
+        kind: "p",
+        text: "About 1 in 4 Australians will have an anxiety disorder at some stage (Source: Healthdirect, 2024). Types include generalised anxiety disorder, panic disorder and social anxiety disorder.",
+      },
+      { kind: "h2", text: "The physical symptoms most people already know" },
+      {
+        kind: "p",
+        text: "The most familiar signs are a racing heart, sweating, shortness of breath and trembling. Healthdirect lists these, plus dizziness, a churning stomach, a dry mouth and feeling hot (Source: Healthdirect, 2024). Beyond Blue adds hot and cold flushes, quick breathing, chest tightness and headaches (Source: Beyond Blue, accessed November 2026).",
+      },
+      {
+        kind: "p",
+        text: "For the full lists of anxiety symptoms in Australia, see Healthdirect's anxiety information and Beyond Blue's signs and symptoms guide.",
+        links: [
+          {
+            text: "Healthdirect's anxiety information",
+            href: "https://www.healthdirect.gov.au/symptoms/anxiety",
+          },
+          {
+            text: "Beyond Blue's signs and symptoms guide",
+            href: "https://www.beyondblue.org.au/mental-health/anxiety/signs-and-symptoms",
+          },
+        ],
+      },
+      {
+        kind: "h2",
+        text: "The physical symptoms of anxiety people often miss",
+      },
+      {
+        kind: "image",
+        src: `${IMAGE_BASE}physical-symptoms-of-anxiety-body-area-icons.webp`,
+        alt: "Six simple icons representing stomach, muscle, tingling, sleep, balance and chest symptoms",
+      },
+      {
+        kind: "p",
+        text: "The symptoms people miss most are the quiet ones. They rarely feel worried, so people look for another explanation. The table is a quick guide to possible links, not a diagnosis.",
+      },
+      {
+        kind: "table",
+        head: [
+          "Body area",
+          "What you might notice",
+          "Why it gets dismissed",
+          "What to tell your practitioner",
+        ],
+        rows: [
+          [
+            "Stomach and gut",
+            "A churning or upset stomach",
+            "Blamed on food or a “sensitive stomach”",
+            "When it happens and what else is going on",
+          ],
+          [
+            "Muscles and head",
+            "Tight neck, shoulders or jaw; headaches",
+            "Blamed on posture or screen time",
+            "Where it hurts, how often and what eases it",
+          ],
+          [
+            "Hands, feet and face",
+            "Tingling or pins and needles",
+            "Seems too odd to be anxiety",
+            "Whether it comes with fast breathing or panic",
+          ],
+          [
+            "Energy and sleep",
+            "Tiredness, broken sleep, poor concentration",
+            "Put down to being busy",
+            "How long it has gone on, plus your caffeine and alcohol use",
+          ],
+          [
+            "Head and balance",
+            "Light-headedness or feeling “off”",
+            "Raises fears of something serious",
+            "When it happens and whether you have fainted",
+          ],
+          [
+            "Chest",
+            "A tight chest",
+            "Frightening, so people fear the worst",
+            "Timing, triggers and how long it lasts",
+          ],
+        ],
+      },
+      { kind: "h3", text: "Stomach and gut changes" },
+      {
+        kind: "p",
+        text: "A churning stomach is on Healthdirect's list of anxiety symptoms (Source: Healthdirect, 2024). Your gut and brain are closely connected, so stress can change how your stomach feels. Anxiety and stomach problems can show up before a big event or with no obvious trigger.",
+      },
+      { kind: "h3", text: "Muscle tension and headaches" },
+      {
+        kind: "p",
+        text: "Many people tense their neck, shoulders or jaw without noticing. Headaches are on Beyond Blue's list of physical symptoms (Source: Beyond Blue, accessed November 2026).",
+      },
+      { kind: "h3", text: "Tingling, numbness and light-headedness" },
+      {
+        kind: "p",
+        text: "When you feel anxious, you may breathe faster without noticing. This is called hyperventilation, and it can leave your hands, feet or face tingling and make you light-headed. Many people ask: can anxiety cause dizziness? Healthdirect lists dizziness as a symptom, but other conditions can cause it too, so get new, strong or ongoing dizziness checked.",
+      },
+      { kind: "h3", text: "Tiredness, poor sleep and trouble concentrating" },
+      {
+        kind: "p",
+        text: "Healthdirect lists sleep problems and trouble concentrating alongside the physical symptoms (Source: Healthdirect, 2024). Persistent insomnia can also leave you more on edge. The Sleep Health Foundation has information on how anxiety and sleep affect each other.",
+      },
+      { kind: "h3", text: "Chest tightness and feeling detached" },
+      {
+        kind: "p",
+        text: "Beyond Blue lists tightening of the chest as a symptom (Source: Beyond Blue, accessed November 2026). Anxiety chest tightness can feel frightening. Some people also feel spaced out or disconnected during a panic attack. Treat new chest symptoms as urgent, as the next section explains.",
+      },
+      { kind: "h2", text: "Why these symptoms are so easy to miss" },
+      {
+        kind: "p",
+        text: "Physical symptoms of anxiety are easy to miss because they feel like other things, can build slowly and often arrive without obvious worry. Beyond Blue says anxiety symptoms can appear suddenly or develop slowly, which makes them hard to notice (Source: Beyond Blue, accessed November 2026). Jean Hailes adds that physical signs can show up without clear psychological ones, which can be hard for clinicians to spot too (Source: Jean Hailes, accessed November 2026).",
+      },
+      {
+        kind: "p",
+        text: "So you can have hidden signs of anxiety and feel calm in your head. Some then worry about every body sensation, which is called health anxiety and can keep the cycle going.",
+      },
+      {
+        kind: "p",
+        text: "Of Australians with a 12-month mental disorder, 45.1% saw a health professional for their mental health (Source: ABS, 2023). That figure covers all mental disorders, not anxiety alone. Healthdirect also notes that untreated anxiety can raise the chance of other mental health problems, including depression (Source: Healthdirect, 2024).",
+      },
+      { kind: "h2", text: "When it might not be anxiety" },
+      {
+        kind: "p",
+        text: "Some symptoms need urgent medical care, not a guess, and chest pain is the main one. Healthdirect advises treating chest pain as heart-related until proven otherwise (Source: Healthdirect, 2024). The Heart Foundation's heart attack warning signs are worth knowing, because some people having a heart attack feel little or no chest pain (Source: Better Health Channel, accessed November 2026).",
+        links: [
+          {
+            text: "Heart Foundation's heart attack warning signs",
+            href: "https://www.heartfoundation.org.au/your-heart/heart-attack-warning-signs",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        title: "Red flags: get urgent help",
+        items: [
+          "Chest pain that is severe, getting worse or has lasted more than 10 minutes (Source: Healthdirect, 2024)",
+          "You think you may be having a heart attack, or you are unsure what is causing your chest pain (Source: Better Health Channel, accessed November 2026)",
+          "Fainting, or a sudden, severe symptom that is new for you",
+        ],
+        footer:
+          "Call 000 and ask for an ambulance. Telehealth is not an emergency service.",
+      },
+      {
+        kind: "p",
+        text: "Other health issues can look like anxiety too. Healthdirect lists thyroid problems and other long-term conditions among the physical health issues linked with anxiety symptoms, and says doctors may run tests to rule out other conditions (Source: Healthdirect, 2024).",
+      },
+      {
+        kind: "p",
+        text: "Hormone changes around perimenopause can sometimes bring symptoms that overlap with anxiety. If that sounds like you, our guide to perimenopause or menopause may help.",
+        links: [
+          {
+            text: "perimenopause or menopause",
+            href: "/article/perimenopause-vs-menopause/",
+          },
+        ],
+      },
+      { kind: "h2", text: "How a practitioner looks at the whole picture" },
+      {
+        kind: "p",
+        text: "A registered practitioner will ask about your symptoms, how long you have had them and how they affect daily life, then consider other possible causes. A registered health practitioner diagnoses anxiety when symptoms affect how you function and cause distress (Source: Healthdirect, 2024).",
+      },
+      {
+        kind: "p",
+        text: "Where clinically appropriate, your practitioner may arrange pathology and imaging referrals or suggest an in-person check. Telehealth suits many concerns, but not all, and your practitioner will tell you if you need a face-to-face assessment or a GP review. To see what to expect, read how a telehealth consultation works.",
+        links: [
+          {
+            text: "pathology and imaging referrals",
+            href: "/online-doctor/pathology-imaging-referrals/",
+          },
+          {
+            text: "how a telehealth consultation works",
+            href: "/how-it-works/",
+          },
+        ],
+      },
+      { kind: "h2", text: "What can help, and where to go next" },
+      {
+        kind: "image",
+        src: `${IMAGE_BASE}physical-symptoms-of-anxiety-symptom-notebook.webp`,
+        alt: "Open notebook and pen beside a cup of tea on a timber table",
+      },
+      {
+        kind: "p",
+        text: "Self-care, talking therapy and support from a GP or other registered practitioner can all play a part, and the right mix depends on you. Results vary and individual circumstances differ, so speak with a registered health practitioner about what suits your situation.",
+      },
+      {
+        kind: "p",
+        text: "Healthdirect suggests these self-care steps (Source: Healthdirect, 2024):",
+      },
+      {
+        kind: "ul",
+        items: [
+          "Regular physical activity (check with your doctor first if you have not exercised in a long time)",
+          "Less caffeine, including tea, coffee, cola and energy drinks",
+          "Limiting alcohol and cigarettes, and getting enough sleep",
+          "Relaxation and slow, controlled breathing (Healthdirect says these may help some people manage physical symptoms)",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Psychological therapy, such as cognitive behaviour therapy (CBT), is another option. Your practitioner will talk through other treatment options with you where clinically appropriate.",
+      },
+      {
+        kind: "p",
+        text: "Healthdirect says online programs such as MindSpot and This Way Up may suit mild to moderate anxiety, and they can be easier to reach from rural and remote areas (Source: Healthdirect, 2024).",
+      },
+      {
+        kind: "p",
+        text: "For subsidised psychology sessions, the main Medicare pathway is Better Access. You need a Mental Health Treatment Plan and a separate referral, and from 1 November 2025 both must come from your usual GP or MyMedicare-registered practice (Source: Department of Health, Disability and Ageing, 2026).",
+      },
+      {
+        kind: "p",
+        text: "Eligible people can claim up to 10 individual and 10 group sessions per calendar year (Source: Department of Health, Disability and Ageing, 2025).",
+      },
+      {
+        kind: "p",
+        text: "Rules can change, so check with your GP or Services Australia. For advice and local services, call Medicare Mental Health on 1800 595 212 (Source: Healthdirect, 2024).",
+      },
+      {
+        kind: "p",
+        text: "To prepare for an appointment, try these steps (Source: Healthdirect, 2024):",
+      },
+      {
+        kind: "ol",
+        items: [
+          "Note what you feel and when it happens.",
+          "Record how long it has gone on and how often.",
+          "Add what makes it better or worse, including sleep, caffeine and alcohol.",
+          "List other health conditions, past test results and anything you already take.",
+          "Say how it affects work, sleep and relationships.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "If you would like to talk through your situation with a registered practitioner anywhere in Australia, by video or phone, the team at Horizon Health Care Partners is happy to help. You can also read about mental health support online.",
+        links: [
+          { text: "Horizon Health Care Partners", href: "/contact/" },
+          {
+            text: "mental health support online",
+            href: "/online-doctor/mental-health/",
+          },
+        ],
+      },
+      { kind: "h2", text: "Frequently asked questions" },
+      {
+        kind: "faq",
+        items: [
+          {
+            q: "What are the physical symptoms of anxiety?",
+            a: "Common physical symptoms of anxiety include a racing heart, shortness of breath, sweating, trembling, dizziness, a churning stomach and a dry mouth. Healthdirect and Beyond Blue also list poor sleep, headaches, chest tightness and trouble concentrating (Source: Healthdirect, 2024; Beyond Blue, accessed November 2026). Only a registered health practitioner can tell you what is causing yours.",
+          },
+          {
+            q: "Can anxiety cause weird physical symptoms?",
+            a: "Yes. Anxiety can cause sensations that feel strange, such as tingling, light-headedness or a tight chest, because your body is in fight-or-flight mode. Odd symptoms can also have other causes, so it is worth having new or ongoing symptoms assessed by a registered health practitioner rather than guessing.",
+          },
+          {
+            q: "Can anxiety cause chest pain, and how do I know it isn't my heart?",
+            a: "Anxiety and panic attacks can cause chest pain, but you cannot reliably tell the cause yourself. Healthdirect advises treating chest pain as heart-related until proven otherwise. If it is severe, getting worse, has lasted more than 10 minutes, or you are unsure, call 000 and ask for an ambulance (Source: Healthdirect, 2024).",
+          },
+          {
+            q: "Can anxiety cause dizziness, tingling or numbness?",
+            a: "It can. Dizziness and light-headedness are on Healthdirect's list of anxiety symptoms (Source: Healthdirect, 2024), and fast breathing can leave your hands, feet or face tingling. Other conditions can cause these too, so have new, severe or ongoing symptoms checked by a registered practitioner. Call 000 for sudden, severe symptoms.",
+          },
+          {
+            q: "How long do physical symptoms of anxiety last?",
+            a: "It varies. A panic attack is a sudden, intense episode, while other symptoms can come and go. Beyond Blue says anxious feelings usually pass, but with an anxiety condition they are more frequent or do not go away (Source: Beyond Blue, accessed November 2026). Results vary and individual circumstances differ, so speak with a registered health practitioner if symptoms persist.",
+          },
+          {
+            q: "Can you have anxiety without feeling worried?",
+            a: "Yes. Jean Hailes notes that physical signs of anxiety can appear without obvious psychological ones (Source: Jean Hailes, accessed November 2026). You might notice a tight stomach, headaches or poor sleep but not racing thoughts. If body symptoms keep returning without a clear cause, a registered practitioner can help you work out why.",
+          },
+          {
+            q: "Do I need a referral to see a psychologist under Medicare?",
+            a: "In most cases, yes. You need a Mental Health Treatment Plan and a separate referral, and from 1 November 2025 both must come from your usual GP or MyMedicare-registered practice (Source: Department of Health, Disability and Ageing, 2026). Psychiatrists and paediatricians can also refer directly, and eligible people can claim up to 10 individual and 10 group sessions per calendar year (Source: Department of Health, Disability and Ageing, 2025). Rules can change, so confirm current details with your GP or Services Australia.",
+          },
+        ],
+      },
+      {
+        kind: "note",
+        text: "This article is general information only and is not a substitute for personal medical advice from a registered health practitioner. Individual results vary, and in an emergency you should call 000.",
+      },
+    ],
+  },
+  {
+    /*
      * Published 2026-12-01 from the supplied markdown. Its own metadata block
      * gave the slug, meta title, meta description and the three image
      * filenames with their alt text, and those are used verbatim.
-     *
-     * First in the array because the array's order is the display order —
-     * `articleCards` slices from the front for the homepage teaser.
      *
      * No `moneyPage`: not asked for, per the rule in the header. The article
      * links /mens-health/ in its own closing copy anyway.
