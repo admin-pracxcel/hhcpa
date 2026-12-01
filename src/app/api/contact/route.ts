@@ -26,7 +26,11 @@ import {
   verifyRecaptcha,
 } from "@/lib/recaptcha-verify";
 import { CLINIC } from "@/content/clinic";
-import { contactConsentBlock } from "@/lib/consent-record";
+import {
+  SMS_CONSENT_WEBHOOK_FIELD,
+  contactConsentBlock,
+  smsConsentGiven,
+} from "@/lib/consent-record";
 
 const DEFAULT_WEBHOOK_URL =
   "https://n8n.pracxcel.com.au/webhook/hhcpa-contact";
@@ -135,10 +139,16 @@ export async function POST(request: Request) {
     message,
 
     /*
-     * The optional enquiry-contact consent, in the same shape the quiz sends
-     * its consents — but under `enquiryContact`, not `marketing`. Tellix
-     * reads `consents.enquiryContact.given`. See lib/consent-record.ts for
-     * why the two keys stay apart.
+     * The flat flag n8n branches on:
+     * `$('Contact').item.json.body.consent_sms`. Top level, beside
+     * firstName, because that is where a workflow reads a field from.
+     */
+    [SMS_CONSENT_WEBHOOK_FIELD]: smsConsentGiven(payload.contactConsent),
+
+    /*
+     * The same tick as a record rather than a flag — which wording, and
+     * when. Under `enquiryContact`, never `marketing`; see
+     * lib/consent-record.ts for why both exist and why the keys stay apart.
      */
     consents: contactConsentBlock(payload.contactConsent, now),
 

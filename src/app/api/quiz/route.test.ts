@@ -285,6 +285,13 @@ describe("second-stage submissions", () => {
         ...extra,
       });
 
+    /* `webhookCall()` returns the FIRST forward, so a second post in one
+       test would be read against the first body. Clear between them. */
+    const postAgain = async (extra: Record<string, unknown>) => {
+      vi.mocked(fetch).mockClear();
+      await POST(discharge(extra));
+    };
+
     it("forwards a tick with the wording it was given against", async () => {
       await POST(discharge({ contactConsent: true }));
       expect(consent().given).toBe(true);
@@ -293,9 +300,9 @@ describe("second-stage submissions", () => {
     });
 
     it("sends false when unticked, and refuses anything but a real true", async () => {
-      await POST(discharge({}));
+      await postAgain({});
       expect(consent().given).toBe(false);
-      await POST(discharge({ contactConsent: "true" }));
+      await postAgain({ contactConsent: "true" });
       expect(consent().given).toBe(false);
     });
 
@@ -307,6 +314,15 @@ describe("second-stage submissions", () => {
         }),
       );
       expect(consent().version).toBe(CONTACT_CONSENT_VERSION);
+    });
+
+    it("sends consent_sms top level, in the contact webhook's name", async () => {
+      await postAgain({ contactConsent: true });
+      expect(sent().consent_sms).toBe(true);
+      expect(sent().consent_sms).toBe(consent().given);
+
+      await postAgain({});
+      expect(sent().consent_sms).toBe(false);
     });
 
     it("never writes to the quiz's marketing key", async () => {

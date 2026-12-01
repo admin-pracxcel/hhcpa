@@ -125,6 +125,16 @@ describe("POST /api/contact", () => {
       (sent().consents as { enquiryContact: Record<string, unknown> })
         .enquiryContact;
 
+    /*
+     * `webhookCall()` returns the FIRST forward, so a test that posts twice
+     * reads the first body both times and passes without checking the
+     * second. Clearing between posts is what the signing test above does.
+     */
+    const postAgain = async (body: Record<string, unknown>) => {
+      vi.mocked(fetch).mockClear();
+      await POST(request({ ...valid, ...body }));
+    };
+
     it("forwards a tick, stamped with the wording it was given against", async () => {
       await POST(request({ ...valid, contactConsent: true }));
       expect(consent().given).toBe(true);
@@ -138,17 +148,17 @@ describe("POST /api/contact", () => {
          checkbox". An absent key says neither. */
       await POST(request(valid));
       expect(consent().given).toBe(false);
-      expect(Object.hasOwn(sent().consents as object, "enquiryContact")).toBe(true);
+      expect(Object.hasOwn(sent().consents as object, "enquiryContact")).toBe(
+        true,
+      );
     });
 
     it("refuses anything but a real true", async () => {
       /* It is the record of what someone agreed to. A browser must not be
          able to bank a consent by sending the string "true". */
       for (const value of ["true", 1, {}, "yes"]) {
-        await POST(request({ ...valid, contactConsent: value }));
-        expect(consent().given, JSON.stringify(value)).toBe(
-          false,
-        );
+        await postAgain({ contactConsent: value });
+        expect(consent().given, JSON.stringify(value)).toBe(false);
       }
     });
 
@@ -161,9 +171,26 @@ describe("POST /api/contact", () => {
           contactConsentVersion: "1999-01-01",
         }),
       );
-      expect(consent().version).toBe(
-        CONTACT_CONSENT_VERSION,
-      );
+      expect(consent().version).toBe(CONTACT_CONSENT_VERSION);
+    });
+
+    it("sends consent_sms top level, where n8n reads it", async () => {
+      /* The integration contract: $('Contact').item.json.body.consent_sms.
+         A nested value is invisible to that expression. */
+      await postAgain({ contactConsent: true });
+      expect(sent().consent_sms).toBe(true);
+
+      await postAgain({});
+      expect(sent().consent_sms).toBe(false);
+    });
+
+    it("keeps the flag and the record saying the same thing", async () => {
+      /* Two places, one source. If they can disagree, neither is evidence
+         of anything. */
+      for (const raw of [true, false, "true", undefined]) {
+        await postAgain({ contactConsent: raw });
+        expect(sent().consent_sms, JSON.stringify(raw)).toBe(consent().given);
+      }
     });
 
     it("never writes to the quiz's marketing key", async () => {

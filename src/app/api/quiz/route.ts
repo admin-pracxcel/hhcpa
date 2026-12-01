@@ -34,7 +34,11 @@ import { createHmac, randomUUID } from "node:crypto";
 import { aestDate, aestDateTime } from "@/lib/aest";
 
 import { QUIZ_CONSENTS, REQUIRED_CONSENT_IDS } from "@/content/quiz";
-import { contactConsentBlock } from "@/lib/consent-record";
+import {
+  SMS_CONSENT_WEBHOOK_FIELD,
+  contactConsentBlock,
+  smsConsentGiven,
+} from "@/lib/consent-record";
 import {
   recaptchaRefusal,
   verifyRecaptcha,
@@ -245,12 +249,18 @@ export async function POST(request: Request) {
         safetyFlag: payload.safetyFlag === true,
 
         /*
-         * The optional enquiry-contact consent, in the same shape the quiz's
-         * own submission sends its consents — but under `enquiryContact`,
-         * not `marketing`. Tellix reads `consents.enquiryContact.given`. See
-         * lib/consent-record.ts for why the two keys stay apart.
+         * The flat flag n8n branches on, in the same name and the same place
+         * the contact webhook sends it: `body.consent_sms`.
+         */
+        [SMS_CONSENT_WEBHOOK_FIELD]: smsConsentGiven(payload.contactConsent),
+
+        /*
+         * The same tick as a record rather than a flag — which wording, and
+         * when. Under `enquiryContact`, never `marketing`; see
+         * lib/consent-record.ts for why both exist and why the keys stay
+         * apart.
          *
-         * Outside `clinical` on purpose. A consent to be phoned about an
+         * Outside `clinical` on purpose. A consent to be texted about an
          * enquiry is administrative; the clinical bucket is for the health
          * information the intake carries.
          */

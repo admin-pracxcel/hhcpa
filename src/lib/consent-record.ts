@@ -32,6 +32,31 @@ export interface ConsentRecord {
 }
 
 /**
+ * The flat flag n8n reads: `$('Contact').item.json.body.consent_sms`.
+ *
+ * Top level and a plain boolean, next to firstName rather than nested, which
+ * is how Bilal asked for it on 2026-12-01 and how every other field a
+ * workflow switches on is already shaped.
+ *
+ * ⚠️ It duplicates `consents.enquiryContact.given`, on purpose. The two do
+ * different jobs and neither replaces the other:
+ *
+ *   consent_sms                    what n8n branches on
+ *   consents.enquiryContact        the record — which wording, and when
+ *
+ * A bare true says somebody ticked something. It cannot say which sentence
+ * was on screen or at what moment, and those are the two facts a consent has
+ * to be able to produce later. Keep both, and keep them from drifting: they
+ * come from one call below.
+ *
+ * ⚠️ Snake case, unlike every other field in these payloads. That is Bilal's
+ * chosen name and it is now an integration contract — n8n is reading it by
+ * this exact string, so renaming it to match house style breaks a live
+ * workflow silently.
+ */
+export const SMS_CONSENT_WEBHOOK_FIELD = "consent_sms";
+
+/**
  * Builds the `consents` block for a form whose only consent is the optional
  * enquiry-contact one.
  *
@@ -47,7 +72,7 @@ export function contactConsentBlock(
 ): Record<string, ConsentRecord> {
   return {
     [CONTACT_CONSENT_KEY]: {
-      given: raw === true,
+      given: smsConsentGiven(raw),
       /* Always false. A reply about an enquiry needs no tick in the first
          place — see content/consent.ts — so requiring one would block a
          person from a form for refusing something the law never asked of
@@ -57,4 +82,16 @@ export function contactConsentBlock(
       at: at.toISOString(),
     },
   };
+}
+
+/**
+ * The one place the tick is read, so the flat flag and the record cannot
+ * disagree.
+ *
+ * `=== true`, never truthy: this is the record of what somebody agreed to,
+ * and a browser must not be able to bank a consent by sending the string
+ * "true".
+ */
+export function smsConsentGiven(raw: unknown): boolean {
+  return raw === true;
 }
