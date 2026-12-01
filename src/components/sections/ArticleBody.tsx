@@ -114,6 +114,39 @@ const STYLES = `
 }
 
 /*
+ * A list to work through, not read. An empty square drawn as the marker, so
+ * it reads as something to tick without being an input the page cannot
+ * remember — see the note on the checklist block in content/articles.ts.
+ *
+ * The box is a marker, so it is hidden from assistive tech: a screen reader
+ * announces the list items, and "unchecked checkbox" would promise an
+ * interaction that is not there.
+ */
+.hhcp-ab-list--check {
+  list-style: none;
+  padding-left: 0;
+}
+
+.hhcp-ab-list--check li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.hhcp-ab-list--check li::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  /* Nudged off the baseline so the square sits with the x-height of the
+     first line rather than hanging below it. */
+  transform: translateY(2px);
+  border: 1.5px solid var(--hhcp-primary, #013126);
+  border-radius: 3px;
+  opacity: 0.55;
+}
+
+/*
  * Links inside body copy.
  *
  * Underlined rather than colour-only: the body text is already a dark green
@@ -593,6 +626,14 @@ function Block({ block }: { block: ArticleBlock }) {
             <li key={item}>{withLinks(item, block.links)}</li>
           ))}
         </ol>
+      );
+    case "checklist":
+      return (
+        <ul className="hhcp-ab-list hhcp-ab-list--check">
+          {block.items.map((item) => (
+            <li key={item}>{withLinks(item, block.links)}</li>
+          ))}
+        </ul>
       );
     case "callout":
       return (

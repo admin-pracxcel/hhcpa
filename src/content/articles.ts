@@ -13,6 +13,25 @@
  * carries its own slug, meta title, meta description, excerpt and image
  * filenames in a block at the end; use those rather than writing new ones.
  *
+ * ⚠️ The order of this array IS the display order. `articleCards` slices
+ * from the front for the homepage teaser, and the index renders it as it
+ * stands — nothing sorts by date. Three articles now share 2026-12-01, so
+ * for those the array is the only thing deciding which reads as newest.
+ *
+ * ⚠️ Those three each needed a new block shape: `callout.items` for a panel
+ * that is a list, `callout.footer` for a line after that list, and
+ * `checklist` for a list written with checkbox syntax. Three extensions in
+ * three documents means the block kinds lag what these documents actually
+ * use. Before publishing the next one, read its markdown for structures
+ * nothing here renders yet, rather than discovering them mid-transcription
+ * and flattening one to fit.
+ *
+ * ⚠️ These documents embed their images as base64 on single lines hundreds
+ * of thousands of characters long. If you strip those by line length to read
+ * the prose, use a threshold well above any real sentence, or filter on the
+ * "[imageN]: <data:image" prefix instead — one of them carries a 530-char
+ * FAQ answer that a 500-char cut-off silently removes.
+ *
  * ⚠️ `moneyPage` is OPTIONAL and should be left out unless it is asked for.
  *
  * It renders a standing callout after the opening — "Considering your
@@ -78,6 +97,22 @@ export type ArticleBlock =
   /** An ordered list, for steps where the order is the point. */
   | {
       readonly kind: "ol";
+      readonly items: readonly string[];
+      readonly links?: readonly ArticleLink[];
+    }
+  /**
+   * A list the reader works through rather than reads — the low testosterone
+   * article's "before you see a practitioner" list, written in the source
+   * with markdown checkbox syntax.
+   *
+   * Drawn with an empty square rather than a disc, and deliberately NOT an
+   * interactive input. A real checkbox in a static article invites a reader
+   * to tick six boxes and then loses every one of them on the next
+   * navigation, which is worse than never offering it. If this should ever
+   * be fillable it needs somewhere to persist, which is a different feature.
+   */
+  | {
+      readonly kind: "checklist";
       readonly items: readonly string[];
       readonly links?: readonly ArticleLink[];
     }
@@ -222,13 +257,374 @@ export interface Article {
 export const ARTICLES: readonly Article[] = [
   {
     /*
-     * Published 2026-12-01 from the supplied markdown, alongside the ED and
-     * heart health article below. Slug, meta title, meta description and the
-     * three image filenames with their alt text are the document's own.
+     * Published 2026-12-01 from the supplied markdown. Slug, meta title, meta
+     * description and the three image filenames with their alt text are the
+     * document's own.
      *
-     * First in the array because the array's order is the display order —
-     * `articleCards` slices from the front for the homepage teaser. Both of
-     * today's carry the same date, so nothing but this order separates them.
+     * No `moneyPage`: not asked for. The article links
+     * /mens-health/low-testosterone/ from its own copy, where the document
+     * put it.
+     *
+     * ⚠️ The highest-risk title on the site, and clean. Low testosterone is
+     * a condition and may be named — see the header of
+     * `restricted-terms.test.ts` — and this article stops at assessment:
+     * symptoms, what else explains them, and how a blood test is read. It
+     * names no treatment of any kind, not even a category. Step 5 of the
+     * assessment list says only "your practitioner explains the options".
+     * Keep it that way. A sentence naming what follows a diagnosis is the
+     * one edit that would turn this from an explainer into an advertisement
+     * for a prescription medicine.
+     *
+     * ⚠️ Two emergency panels rather than one. The source is a single
+     * blockquote holding "See a doctor soon if you notice" and "Get help
+     * straight away if you have" back to back. They are different urgencies
+     * and one box would flatten that, so they are two, with the crisis
+     * numbers on the second where they belong.
+     */
+    slug: "low-testosterone-symptoms",
+    title:
+      "Low Testosterone Symptoms: What They Feel Like, and What Else They Could Be",
+    metaTitle: "Low Testosterone Symptoms Explained | Horizon Health",
+    description:
+      "Fatigue, low mood and low libido have many causes. Understand low testosterone symptoms and what a proper assessment involves.",
+    topic: "Men's health",
+    date: "2026-12-01",
+    readTime: "8 min read",
+    image: `${IMAGE_BASE}low-testosterone-symptoms-hero.webp`,
+    imageAlt: "Two closed books, a mug of tea and a glass of water on timber",
+    blocks: [
+      {
+        kind: "p",
+        text: "You have felt flat for months. Your energy is low, your drive has dipped, and your focus is not what it was. It is natural to wonder about low testosterone symptoms, especially when hormones keep turning up in your social media feed.",
+      },
+      {
+        kind: "p",
+        text: "This article explains what low testosterone can feel like and why so many other things look the same. It also covers how a blood test and a proper consultation help sort out the cause.",
+      },
+      {
+        kind: "callout",
+        title: "Quick answer:",
+        text: "Low testosterone symptoms can include low sex drive, tiredness, low mood and loss of muscle. These symptoms are common and have many other causes. In Australia, a diagnosis needs consistent symptoms plus repeatedly low blood results. (Source: RACGP, Australian Family Physician, 2014; Hormones Australia, 2026)",
+      },
+      { kind: "h2", text: "What does testosterone do in your body?" },
+      {
+        kind: "p",
+        text: "Testosterone is the main male sex hormone. As healthdirect's testosterone overview explains, it supports sex drive, mood, muscle and bone strength, and sperm production. (Source: healthdirect Australia, 2024)",
+        links: [
+          {
+            text: "healthdirect's testosterone overview",
+            href: "https://www.healthdirect.gov.au/anatomy/hormones/testosterone",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "Your testes make most of it, and your brain controls how much. A gland at the base of the brain, the pituitary, signals the testes to produce it. When that signalling or the testes themselves are not working properly, levels can fall. This is called hypogonadism, or androgen deficiency.",
+      },
+      {
+        kind: "p",
+        text: "Having a low reading is not the same as having a problem. The question is whether your levels are low and causing symptoms.",
+      },
+      { kind: "h2", text: "What do low testosterone symptoms feel like?" },
+      {
+        kind: "p",
+        text: "Low testosterone symptoms can build slowly, so many men do not notice them at first. They tend to fall into four groups. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+      },
+      { kind: "h3", text: "Sex drive and sexual function" },
+      {
+        kind: "p",
+        text: "You may notice less interest in sex or trouble getting or keeping an erection. Erection changes also have heart, blood vessels and mood-related causes, so they are not a reliable sign on their own. If erections are your main concern, you can read about how erectile dysfunction is assessed.",
+        links: [
+          {
+            text: "how erectile dysfunction is assessed",
+            href: "/mens-health/erectile-dysfunction/",
+          },
+        ],
+      },
+      { kind: "h3", text: "Energy, sleep and mood" },
+      {
+        kind: "p",
+        text: "You may feel tired and low on energy, sleep poorly, or notice a low or irritable mood. Some men also get hot flushes.",
+      },
+      { kind: "h3", text: "Body changes" },
+      {
+        kind: "p",
+        text: "Some men notice less muscle bulk and strength, more body fat around the belly, or a longer recovery after exercise. These changes can be slow and easy to put down to a busy life.",
+      },
+      { kind: "h3", text: "Thinking and focus" },
+      {
+        kind: "p",
+        text: "You might find it harder to concentrate or remember things. Men often call this brain fog.",
+      },
+      {
+        kind: "p",
+        text: "Not everyone has all of these, and many of them have other causes too. (Source: Hormones Australia, 2026)",
+      },
+      {
+        kind: "h2",
+        text: "Why can't symptoms alone tell you if testosterone is low?",
+      },
+      {
+        kind: "p",
+        text: "Low testosterone symptoms alone cannot confirm a problem, because nearly all of them overlap with other common conditions. In Australia, a diagnosis needs consistent symptoms plus blood results that are repeatedly low. (Source: RACGP, Australian Family Physician, 2014; Hormones Australia, 2026)",
+      },
+      {
+        kind: "p",
+        text: "The numbers back up the caution. RACGP's male androgen disorders update puts organic hypogonadism, meaning a clear problem with the testes or the hormone-signalling glands, at about 1 in 500 Australian men. (Source: RACGP, Australian Family Physician, 2014)",
+        links: [
+          {
+            text: "RACGP's male androgen disorders update",
+            href: "https://www.racgp.org.au/afp/2014/may/male-androgen-disorders",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "For many men, the picture is more everyday. Hormones Australia notes that men who carry extra weight can have lower testosterone without any disorder of the testes or the glands that control them. (Source: Hormones Australia, 2026)",
+        links: [
+          {
+            text: "Hormones Australia",
+            href: "https://www.hormones-australia.org.au/endocrine-diseases/hypogonadism/",
+          },
+        ],
+      },
+      {
+        kind: "p",
+        text: "A review of men referred to two Gold Coast hospitals between 2020 and 2024 points the same way. Most did not have structural disease of the hormone-producing glands, and the authors suggest checking metabolic and reversible contributors first. (Source: Griffith University and Gold Coast Hospital and Health Service, Endocrine, 2026)",
+      },
+      {
+        kind: "p",
+        text: "In this group, the cause was more often something other than a damaged gland. That is why a careful look at your whole health matters.",
+      },
+      { kind: "h2", text: "What else could be causing these symptoms?" },
+      {
+        kind: "image",
+        src: `${IMAGE_BASE}low-testosterone-symptoms-other-causes.webp`,
+        alt: "Flat icons of a moon, cloud, low battery and glass around a central circle",
+      },
+      {
+        kind: "p",
+        text: "Many everyday health issues can mimic low testosterone symptoms. The table below shows common lookalikes and how a practitioner tells them apart.",
+      },
+      {
+        kind: "table",
+        head: [
+          "Symptom",
+          "How low testosterone may contribute",
+          "Other common explanations",
+          "What helps sort it out",
+        ],
+        rows: [
+          [
+            "Constant tiredness",
+            "Low energy is a recognised symptom",
+            "Poor sleep, sleep apnoea, anaemia, thyroid problems, stress",
+            "Sleep history, blood tests including thyroid and iron",
+          ],
+          [
+            "Low mood or irritability",
+            "Mood changes can occur",
+            "Depression, anxiety, ongoing stress, alcohol",
+            "Mood screening, talking through life pressures",
+          ],
+          [
+            "Low sex drive",
+            "A recognised symptom",
+            "Relationship stress, depression, some medicines, tiredness",
+            "Review of medicines, mood and relationships",
+          ],
+          [
+            "Erection changes",
+            "Can be linked",
+            "Blood pressure, diabetes, heart health, anxiety",
+            "Check of blood pressure, blood sugar and heart risk",
+          ],
+          [
+            "Loss of muscle or weight gain",
+            "May be linked",
+            "Less activity, ageing, type 2 diabetes, high alcohol intake",
+            "Weight, waist and activity review, blood sugar test",
+          ],
+          [
+            "Poor concentration",
+            "Can occur",
+            "Poor sleep, stress, thyroid issues, depression",
+            "Sleep review, thyroid test, mental health check",
+          ],
+        ],
+      },
+      {
+        kind: "p",
+        text: "Some medicines can also lower testosterone levels. Your practitioner needs a full list of everything you take, including over-the-counter products and supplements. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+      },
+      {
+        kind: "p",
+        text: "Excess body weight, long-term conditions such as diabetes, and some mental health conditions such as depression are also linked with lower testosterone. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+      },
+      {
+        kind: "p",
+        text: "Sleep is one of the most common lookalikes. Our article on why sleep matters for overall health explains how closely sleep, mood and weight are linked.",
+        links: [
+          {
+            text: "why sleep matters for overall health",
+            href: "/article/why-sleep-is-essential-for-chronic-pain-weight-and-overall-health/",
+          },
+        ],
+      },
+      { kind: "h2", text: "Does getting older mean lower testosterone?" },
+      {
+        kind: "p",
+        text: "Not by itself. Most older Australian men have testosterone levels within the normal range, and healthy ageing alone may not cause marked drops. (Source: RACGP, 2014)",
+      },
+      {
+        kind: "p",
+        text: "Older men as a group do tend to have lower levels than younger men, but for most this is not a concern unless symptoms are present. The terms “male menopause” and “andropause” have no medical meaning, and the change in men is gradual, unlike menopause in women. (Source: Hormones Australia, 2026; healthdirect Australia, 2024)",
+      },
+      {
+        kind: "p",
+        text: "Normal ranges also differ by age. The Endocrine Society of Australia position statement reports a mass spectrometry reference interval of 7.4 to 28.0 nmol/L in unselected young men and 6.4 to 25.7 nmol/L in very healthy men aged 70 to 89. (Source: Endocrine Society of Australia, Medical Journal of Australia, 2016) Labs use their own ranges, so your result is always read against the range printed on your report.",
+      },
+      { kind: "h2", text: "How is low testosterone actually checked?" },
+      {
+        kind: "image",
+        src: `${IMAGE_BASE}low-testosterone-morning-blood-test.webp`,
+        alt: "Alarm clock and glass of water on linen in morning light",
+      },
+      {
+        kind: "p",
+        text: "Low testosterone is checked with a conversation, an examination where needed, and blood tests. A single result is rarely enough on its own. Here are the usual steps in a low testosterone assessment.",
+        links: [
+          {
+            text: "low testosterone assessment",
+            href: "/mens-health/low-testosterone/",
+          },
+        ],
+      },
+      {
+        kind: "ol",
+        items: [
+          "**Symptom review.** Your practitioner asks what you are noticing and how long it has been going on.",
+          "**Morning testosterone blood test.** The first test is usually done on a fasting sample taken in the morning, when levels are usually at their highest. Your practitioner may add related hormones, such as LH, FSH and SHBG. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+          "**Repeat testing.** Testosterone levels vary, so a low first result needs to be confirmed with a repeat test before anything is concluded. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+          "**Results in context.** Your result is read alongside your symptoms, weight, sleep, mood and other health conditions, not in isolation.",
+          "**A plan.** If further steps are appropriate, your practitioner explains the options, what follow-up would involve, and the benefits and risks. If they are not, the focus shifts to finding the real cause. Results vary, and individual circumstances differ, so speak with a registered health practitioner about what applies to you.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "A practitioner can arrange the testing through pathology and imaging referrals, and you can have the sample taken at a collection centre near you. Whether Medicare covers a pathology test depends on the test and your circumstances, so ask your practitioner or the collection centre about costs before you attend.",
+        links: [
+          {
+            text: "pathology and imaging referrals",
+            href: "/online-doctor/pathology-imaging-referrals/",
+          },
+        ],
+      },
+      {
+        kind: "h2",
+        text: "What should you do before you see a practitioner?",
+      },
+      {
+        kind: "p",
+        text: "A little preparation makes the appointment more useful. This checklist helps your practitioner see the full picture.",
+      },
+      {
+        kind: "checklist",
+        items: [
+          "Write down your main symptoms and roughly when each started",
+          "Note how well you are sleeping, and whether a partner has noticed snoring or breathing pauses",
+          "List every medicine and supplement you take",
+          "Count how much alcohol you drink in a typical week",
+          "Note any recent illness, injury, weight change or big life stress",
+          "Write down your questions, including any you feel awkward about",
+        ],
+      },
+      {
+        kind: "p",
+        text: "If you would like to talk through your situation with a registered practitioner, wherever you live in Australia, the team at Horizon Health Care Partners is happy to help.",
+        links: [{ text: "Horizon Health Care Partners", href: "/contact/" }],
+      },
+      { kind: "h2", text: "When should you see a doctor sooner?" },
+      {
+        kind: "callout",
+        title: "See a doctor soon if you notice:",
+        items: [
+          "Swollen or tender breasts",
+          "Loss of facial or body hair",
+          "Small, soft testes, or testicular pain, swelling or a lump",
+          "Loss of height, or a fracture from a minor fall",
+          "Low mood that does not lift",
+        ],
+      },
+      {
+        kind: "callout",
+        title: "Get help straight away if you have:",
+        items: [
+          "Chest pain, shortness of breath or sudden weakness",
+          "Thoughts of self-harm",
+        ],
+        footer:
+          "In an emergency, call 000. For crisis support, call Lifeline 13 11 14 (24 hours) or Beyond Blue 1300 22 4636.",
+      },
+      {
+        kind: "p",
+        text: "Low testosterone symptoms are not an emergency. But the signs above can point to other conditions that need attention, so do not wait for them to settle. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+      },
+      {
+        kind: "p",
+        text: "If low mood is a big part of what you are feeling, our mental health support page explains what is available.",
+        links: [
+          {
+            text: "mental health support",
+            href: "/online-doctor/mental-health/",
+          },
+        ],
+      },
+      { kind: "h2", text: "Frequently asked questions" },
+      {
+        kind: "faq",
+        items: [
+          {
+            q: "What are the first signs of low testosterone?",
+            a: "The first signs are often subtle. You may notice lower sex drive, ongoing tiredness, a flatter mood or less motivation. Because these also happen with poor sleep, stress and other conditions, a blood test is the only way to know whether testosterone is involved.",
+          },
+          {
+            q: "How do I know if it is low testosterone or something else?",
+            a: "You cannot tell from symptoms alone. A practitioner reviews your history, sleep, mood, weight and medicines, then arranges blood tests. They read the results in context. Many men find another cause, such as sleep problems or stress, and some find more than one.",
+          },
+          {
+            q: "What testosterone level is considered low?",
+            a: "There is no single number that suits every man. Labs use their own reference ranges, and levels change through the day and between days. In Australia, a diagnosis needs consistent symptoms plus repeated low results, usually from fasting morning samples. Your practitioner reads your result in context. (Source: Hormones Australia, 2026; RACGP, 2014)",
+          },
+          {
+            q: "Can stress or poor sleep lower testosterone?",
+            a: "They may play a part. Australian health sources link excess weight and long-term health conditions with lower testosterone, and point to healthy habits such as regular exercise, a balanced diet and keeping stress down. Poor sleep, stress and heavy drinking can also cause tiredness and low mood on their own, so a practitioner will usually look at them first. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+          },
+          {
+            q: "Do I need more than one blood test?",
+            a: "Usually, yes. Testosterone levels vary through the day and between days, so a single low result is not enough to diagnose a problem. Australian health sources advise confirming a low result with a repeat blood test, usually a fasting morning sample. Your practitioner will tell you when to repeat it. (Source: healthdirect Australia, 2024; Hormones Australia, 2026)",
+          },
+          {
+            q: "Can low testosterone happen in younger men?",
+            a: "Yes. Hypogonadism can affect men at any age. Causes include genetic conditions such as Klinefelter syndrome, which affects about 1 in 450 to 700 Australian men, as well as pituitary or testicular problems. Symptoms in younger men still need a proper assessment. (Source: Hormones Australia, 2026)",
+          },
+          {
+            q: "Can I get tested through telehealth?",
+            a: "Yes. A practitioner can discuss your symptoms by video or phone and arrange the right blood tests, which you complete at a pathology collection centre. Any further steps depend on your results and your practitioner's clinical judgement. Telehealth does not suit every situation, and you may be referred for an in-person review.",
+          },
+        ],
+      },
+      {
+        kind: "note",
+        text: "This article is general information only and is not a substitute for personal medical advice. Speak with a registered health practitioner about your own situation.",
+      },
+    ],
+  },
+  {
+    /*
+     * Published 2026-12-01 from the supplied markdown, one of three that
+     * day. Slug, meta title, meta description and the three image filenames
+     * with their alt text are the document's own.
      *
      * No `moneyPage`: not asked for. It links /online-doctor/mental-health/
      * in its own closing copy.
@@ -575,9 +971,10 @@ export const ARTICLES: readonly Article[] = [
   },
   {
     /*
-     * Published 2026-12-01 from the supplied markdown. Its own metadata block
-     * gave the slug, meta title, meta description and the three image
-     * filenames with their alt text, and those are used verbatim.
+     * Published 2026-12-01 from the supplied markdown, one of three that
+     * day. Its own metadata block gave the slug, meta title, meta description
+     * and the three image filenames with their alt text, and those are used
+     * verbatim.
      *
      * No `moneyPage`: not asked for, per the rule in the header. The article
      * links /mens-health/ in its own closing copy anyway.

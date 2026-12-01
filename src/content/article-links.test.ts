@@ -18,7 +18,9 @@ function linksOf(block: ArticleBlock): readonly ArticleLink[] {
 }
 
 function textOf(block: ArticleBlock): string {
-  if (block.kind === "ul" || block.kind === "ol") return block.items.join(" ");
+  if (block.kind === "ul" || block.kind === "ol" || block.kind === "checklist") {
+    return block.items.join(" ");
+  }
   /* A callout may be a lead-in and a list with no sentence of its own, so
      both halves count as copy a link can be anchored in. */
   if (block.kind === "callout") {
