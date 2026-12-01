@@ -52,19 +52,25 @@ export const CONTACT_CONSENT_KEY = "enquiryContact";
 /**
  * Bumped whenever `CONTACT_CONSENT_LABEL` changes.
  *
- * Still 2026-12-01 after the wording was cut back to SMS on the same day:
- * neither earlier draft was ever pushed, so no submission anywhere was
- * recorded against them and there is nothing for a new version to
- * distinguish. The next change to the sentence does need a new date.
- *
  * Recorded against every submission that carries the consent, so a tick can
  * be shown to be a tick against the words that were actually on screen. A
  * consent with no record of its wording is not one you can rely on.
  *
+ * ⚠️ The suffix is not decoration. "2026-12-01" shipped to production with
+ * the sentence opening "I'm happy for", and the opener changed to
+ * "I consent to" the same day. The scope never moved — same channel, same
+ * purpose — but a submission may already have been recorded against the
+ * first wording, and the field is worthless if two sentences share a
+ * version. A same-day change after release gets a suffix; a later one gets
+ * its own date.
+ *
+ * (Two earlier drafts never reached production and left no record, which is
+ * why they did not need one.)
+ *
  * Separate from quiz.ts's `CONSENT_VERSION`: different wording, different
  * meaning, changes independently.
  */
-export const CONTACT_CONSENT_VERSION = "2026-12-01";
+export const CONTACT_CONSENT_VERSION = "2026-12-01.2";
 
 /** The checkbox's `name`, and the key the client sends. */
 export const CONTACT_CONSENT_FIELD = "contact_consent";
@@ -74,6 +80,9 @@ export const CONTACT_CONSENT_FIELD = "contact_consent";
  * no permission beyond a text about this enquiry, because none is wanted and
  * none would be honest.
  *
+ * Opens "I consent to", matching every consent in QUIZ_CONSENTS, so a
+ * patient meeting a tick box on this site reads the same verb each time.
+ *
  * ⚠️ SMS only. An earlier draft read "by text message or phone call"; both
  * Haad and Ranjeeta asked for SMS, so the call came out. Nothing is lost by
  * that — ringing someone back about the enquiry they just sent is not
@@ -82,4 +91,4 @@ export const CONTACT_CONSENT_FIELD = "contact_consent";
  * sentence, not a word added to this one.
  */
 export const CONTACT_CONSENT_LABEL =
-  "I'm happy for Horizon Health Care Partners to contact me about this enquiry by text message.";
+  "I consent to Horizon Health Care Partners contacting me about this enquiry by text message.";

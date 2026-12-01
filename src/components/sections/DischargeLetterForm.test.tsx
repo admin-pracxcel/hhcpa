@@ -263,7 +263,7 @@ describe("discharge letter form", () => {
 
   describe("the enquiry-contact consent", () => {
     const consent = () =>
-      screen.getByRole("checkbox", { name: /contact me about this enquiry/i });
+      screen.getByRole("checkbox", { name: /this enquiry by text message/i });
 
     const submitTransferring = async () => {
       complete();
@@ -314,6 +314,15 @@ describe("discharge letter form", () => {
       const text = consent().closest("label")?.textContent ?? "";
       expect(text).toMatch(/about this enquiry/i);
       expect(text).not.toMatch(/marketing|offers|promotions|news/i);
+    });
+
+    it("opens with the same verb as every other consent on the site", async () => {
+      /* QUIZ_CONSENTS all begin "I consent to" / "I understand that". A box
+         that opens "I'm happy for" reads as a different kind of thing. */
+      render(<DischargeLetterForm />);
+      expect(consent().closest("label")?.textContent?.trim()).toMatch(
+        /^I consent to/,
+      );
     });
 
     it("asks for SMS and nothing else", async () => {
