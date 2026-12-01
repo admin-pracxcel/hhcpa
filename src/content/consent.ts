@@ -52,6 +52,11 @@ export const CONTACT_CONSENT_KEY = "enquiryContact";
 /**
  * Bumped whenever `CONTACT_CONSENT_LABEL` changes.
  *
+ * Still 2026-12-01 after the wording was cut back to SMS on the same day:
+ * neither earlier draft was ever pushed, so no submission anywhere was
+ * recorded against them and there is nothing for a new version to
+ * distinguish. The next change to the sentence does need a new date.
+ *
  * Recorded against every submission that carries the consent, so a tick can
  * be shown to be a tick against the words that were actually on screen. A
  * consent with no record of its wording is not one you can rely on.
@@ -65,9 +70,16 @@ export const CONTACT_CONSENT_VERSION = "2026-12-01";
 export const CONTACT_CONSENT_FIELD = "contact_consent";
 
 /**
- * Names the clinic, both channels, and the purpose — and stops there. It
- * claims no permission beyond a reply about this enquiry, because none is
- * wanted and none would be honest.
+ * Names the clinic, the channel and the purpose — and stops there. It claims
+ * no permission beyond a text about this enquiry, because none is wanted and
+ * none would be honest.
+ *
+ * ⚠️ SMS only. An earlier draft read "by text message or phone call"; both
+ * Haad and Ranjeeta asked for SMS, so the call came out. Nothing is lost by
+ * that — ringing someone back about the enquiry they just sent is not
+ * telemarketing and never needed a tick. If calls are ever automated to
+ * people who have NOT enquired, that is a marketing consent and a separate
+ * sentence, not a word added to this one.
  */
 export const CONTACT_CONSENT_LABEL =
-  "I'm happy for Horizon Health Care Partners to contact me about this enquiry by text message or phone call.";
+  "I'm happy for Horizon Health Care Partners to contact me about this enquiry by text message.";

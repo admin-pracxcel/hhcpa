@@ -315,5 +315,18 @@ describe("discharge letter form", () => {
       expect(text).toMatch(/about this enquiry/i);
       expect(text).not.toMatch(/marketing|offers|promotions|news/i);
     });
+
+    it("asks for SMS and nothing else", async () => {
+      /*
+       * Haad and Ranjeeta both specified SMS, and a draft saying "text
+       * message or phone call" was cut back to this. Widening the channel is
+       * a one-word edit with no visible consequence, so it is pinned here.
+       * Calling someone back about their own enquiry needs no tick anyway.
+       */
+      render(<DischargeLetterForm />);
+      const text = consent().closest("label")?.textContent ?? "";
+      expect(text).toMatch(/text message/i);
+      expect(text).not.toMatch(/phone call|call me|email/i);
+    });
   });
 });
