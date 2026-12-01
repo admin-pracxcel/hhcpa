@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 import { POST } from "./route";
-import { MARKETING_CONSENT_VERSION } from "@/content/consent";
+import { CONTACT_CONSENT_VERSION } from "@/content/consent";
 
 /*
  * Every form now posts a reCAPTCHA token and every route verifies it before
@@ -120,29 +120,33 @@ describe("POST /api/contact", () => {
     expect(sent().phoneE164).toBe("+61412345678");
   });
 
-  describe("the marketing consent", () => {
+  describe("the enquiry-contact consent", () => {
+    const consent = () =>
+      (sent().consents as { enquiryContact: Record<string, unknown> })
+        .enquiryContact;
+
     it("forwards a tick, stamped with the wording it was given against", async () => {
-      await POST(request({ ...valid, marketingConsent: true }));
-      expect(sent().consents.marketing.given).toBe(true);
-      expect(sent().consents.marketing.version).toBe(MARKETING_CONSENT_VERSION);
-      expect(sent().consents.marketing.required).toBe(false);
-      expect(sent().consents.marketing.at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      await POST(request({ ...valid, contactConsent: true }));
+      expect(consent().given).toBe(true);
+      expect(consent().version).toBe(CONTACT_CONSENT_VERSION);
+      expect(consent().required).toBe(false);
+      expect(consent().at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     });
 
     it("sends false when it is left unticked, rather than nothing", async () => {
       /* n8n has to tell "declined" from "this submission predates the
          checkbox". An absent key says neither. */
       await POST(request(valid));
-      expect(sent().consents.marketing.given).toBe(false);
-      expect(Object.hasOwn(sent().consents, "marketing")).toBe(true);
+      expect(consent().given).toBe(false);
+      expect(Object.hasOwn(sent().consents as object, "enquiryContact")).toBe(true);
     });
 
     it("refuses anything but a real true", async () => {
       /* It is the record of what someone agreed to. A browser must not be
          able to bank a consent by sending the string "true". */
       for (const value of ["true", 1, {}, "yes"]) {
-        await POST(request({ ...valid, marketingConsent: value }));
-        expect(sent().consents.marketing.given, JSON.stringify(value)).toBe(
+        await POST(request({ ...valid, contactConsent: value }));
+        expect(consent().given, JSON.stringify(value)).toBe(
           false,
         );
       }
@@ -153,20 +157,25 @@ describe("POST /api/contact", () => {
       await POST(
         request({
           ...valid,
-          marketingConsent: true,
-          marketingConsentVersion: "1999-01-01",
+          contactConsent: true,
+          contactConsentVersion: "1999-01-01",
         }),
       );
-      expect(sent().consents.marketing.version).toBe(
-        MARKETING_CONSENT_VERSION,
+      expect(consent().version).toBe(
+        CONTACT_CONSENT_VERSION,
       );
     });
 
-    it("sends it under the same key the quiz uses", async () => {
-      /* Tellix reads consents.marketing.given on the quiz. It must read the
-         same path here, or a contact lead that ticked is invisible to it. */
-      await POST(request({ ...valid, marketingConsent: true }));
-      expect(sent().consents).toHaveProperty("marketing.given", true);
+    it("never writes to the quiz's marketing key", async () => {
+      /*
+       * The integration contract, and the one way this goes wrong. Tellix
+       * keys follow-up on consents.marketing.given for the quiz. If this
+       * consent landed there too, a campaign built later on that flag would
+       * market to people who agreed only to a reply about their enquiry.
+       */
+      await POST(request({ ...valid, contactConsent: true }));
+      expect(sent().consents).toHaveProperty("enquiryContact.given", true);
+      expect(sent().consents).not.toHaveProperty("marketing");
     });
   });
 

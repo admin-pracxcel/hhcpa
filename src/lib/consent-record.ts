@@ -1,24 +1,28 @@
 /**
- * The marketing consent, in the shape every form on the site sends.
+ * The enquiry-contact consent, in the shape every form on the site sends.
  *
  * The quiz has always sent `consents.<id>.{given,required,version,at}`, one
- * entry per consent, and Tellix's automation reads `consents.marketing.given`
- * off it. The contact and discharge forms send a single entry under the same
- * key in the same shape, so that automation needs no change to see them —
- * which is exactly what Haad asked for on 2026-12-01: "that form would need
- * the same tick as the quiz".
+ * entry per consent. The contact and discharge forms send a single entry in
+ * the same shape, so Tellix reads it the same way it reads the quiz's — the
+ * only difference is the key.
  *
- * ⚠️ Same key, different wording. The quiz's `marketing` consent covers
- * messages only; this one names calls as well. `version` is what tells them
- * apart in the record, which is the whole reason a consent is stored with the
- * version of the words it was given against. Do not assume a `marketing`
- * entry means the same sentence on every form.
+ * ⚠️ The key is `enquiryContact`, NOT `marketing`.
+ *
+ * Tellix currently keys follow-up on the quiz's `consents.marketing.given`.
+ * It must key on `consents.enquiryContact.given` for these two forms, and
+ * the two must not be merged. They mean different things: the quiz's is
+ * permission to market, this is permission to reply about an enquiry. Put
+ * them under one key and a campaign built later on the marketing flag will
+ * send promotions to people who agreed only to a reply.
  *
  * `at` is stamped on the server. A consent record whose timestamp came from
  * the browser is a timestamp a browser can set.
  */
 
-import { MARKETING_CONSENT_VERSION } from "@/content/consent";
+import {
+  CONTACT_CONSENT_KEY,
+  CONTACT_CONSENT_VERSION,
+} from "@/content/consent";
 
 export interface ConsentRecord {
   readonly given: boolean;
@@ -29,25 +33,27 @@ export interface ConsentRecord {
 
 /**
  * Builds the `consents` block for a form whose only consent is the optional
- * marketing one.
+ * enquiry-contact one.
  *
  * ⚠️ `given` is `=== true`, never truthy. This is the record of what somebody
  * agreed to, so a browser must not be able to bank a consent by sending the
  * string "true" — and the version comes from the constant here rather than
- * from the payload, so it cannot claim consent against wording that was never
- * on screen.
+ * from the payload, so it cannot claim consent against wording that was
+ * never on screen.
  */
-export function marketingConsentBlock(
+export function contactConsentBlock(
   raw: unknown,
   at: Date,
-): { readonly marketing: ConsentRecord } {
+): Record<string, ConsentRecord> {
   return {
-    marketing: {
+    [CONTACT_CONSENT_KEY]: {
       given: raw === true,
-      /* Always false. If this is ever required on any form, the consent it
-         records stops being freely given and stops being worth anything. */
+      /* Always false. A reply about an enquiry needs no tick in the first
+         place — see content/consent.ts — so requiring one would block a
+         person from a form for refusing something the law never asked of
+         them. */
       required: false,
-      version: MARKETING_CONSENT_VERSION,
+      version: CONTACT_CONSENT_VERSION,
       at: at.toISOString(),
     },
   };

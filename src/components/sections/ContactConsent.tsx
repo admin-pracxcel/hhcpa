@@ -1,20 +1,23 @@
 "use client";
 
 /**
- * The optional marketing consent, shared by the contact and discharge forms.
+ * The optional enquiry-contact consent, shared by the contact and discharge
+ * forms.
  *
  * One component for both, like PhoneField, so there is one such control on
- * the site rather than two that drift. Its wording, its version and the
- * reasoning behind both live in content/consent.ts — read that before
- * changing the sentence.
+ * the site rather than two that drift. Its wording, its key and the reasoning
+ * behind both live in content/consent.ts — read that before changing the
+ * sentence, and especially before assuming this is a marketing consent. It
+ * is not.
  *
  * ─── UNCONTROLLED, UNLIKE THE QUIZ'S ───────────────────────────────────────
  *
- * The quiz holds its five consents in React state because it gates submission
- * on four of them. This one gates nothing: it is optional, nothing reads it
- * before submit, and both forms already read their other fields off the form
- * element on submit. So it is a plain uncontrolled checkbox and the handler
- * reads `checked` the same way it reads every other value.
+ * The quiz holds its five consents in React state because it gates
+ * submission on four of them. This one gates nothing: it is optional,
+ * nothing reads it before submit, and both forms already read their other
+ * fields off the form element on submit. So it is a plain uncontrolled
+ * checkbox and the handler reads `checked` the same way it reads every other
+ * value.
  *
  * `data-on` is the one piece of state, and it exists only so the row can show
  * the same filled style the quiz's rows show when ticked. It is cosmetic; the
@@ -25,8 +28,8 @@ import { useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import {
-  MARKETING_CONSENT_FIELD,
-  MARKETING_CONSENT_LABEL,
+  CONTACT_CONSENT_FIELD,
+  CONTACT_CONSENT_LABEL,
 } from "@/content/consent";
 
 const STYLES = `
@@ -35,13 +38,13 @@ const STYLES = `
  * and .hhcp-check in globals.css — the same two the quiz consents use, so
  * the control a patient meets here is the control they met there.
  */
-.hhcp-mc-row {
+.hhcp-cc-row {
   font-size: 14px;
   line-height: 1.5;
   color: rgba(1, 49, 38, 0.85);
 }
 
-.hhcp-mc-row input {
+.hhcp-cc-row input {
   margin-top: 1px;
 }
 
@@ -52,7 +55,7 @@ const STYLES = `
  */
 `;
 
-export function MarketingConsent({ className }: { className?: string }) {
+export function ContactConsent({ className }: { className?: string }) {
   const id = useId();
   const [on, setOn] = useState(false);
 
@@ -60,7 +63,7 @@ export function MarketingConsent({ className }: { className?: string }) {
     <>
       <style>{STYLES}</style>
       <label
-        className={cn("hhcp-check-row hhcp-mc-row font-dm-sans", className)}
+        className={cn("hhcp-check-row hhcp-cc-row font-dm-sans", className)}
         htmlFor={id}
         data-on={on}
       >
@@ -68,10 +71,10 @@ export function MarketingConsent({ className }: { className?: string }) {
           id={id}
           className="hhcp-check"
           type="checkbox"
-          name={MARKETING_CONSENT_FIELD}
+          name={CONTACT_CONSENT_FIELD}
           onChange={(event) => setOn(event.target.checked)}
         />
-        <span>{MARKETING_CONSENT_LABEL}</span>
+        <span>{CONTACT_CONSENT_LABEL}</span>
       </label>
     </>
   );

@@ -34,7 +34,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { aestDate, aestDateTime } from "@/lib/aest";
 
 import { QUIZ_CONSENTS, REQUIRED_CONSENT_IDS } from "@/content/quiz";
-import { marketingConsentBlock } from "@/lib/consent-record";
+import { contactConsentBlock } from "@/lib/consent-record";
 import {
   recaptchaRefusal,
   verifyRecaptcha,
@@ -245,16 +245,16 @@ export async function POST(request: Request) {
         safetyFlag: payload.safetyFlag === true,
 
         /*
-         * The optional marketing consent, under the same key and in the same
-         * shape the quiz's own submission sends, so Tellix reads
-         * `consents.marketing.given` on all three forms alike. See
-         * lib/consent-record.ts.
+         * The optional enquiry-contact consent, in the same shape the quiz's
+         * own submission sends its consents — but under `enquiryContact`,
+         * not `marketing`. Tellix reads `consents.enquiryContact.given`. See
+         * lib/consent-record.ts for why the two keys stay apart.
          *
-         * Outside `clinical` on purpose. A marketing consent is
-         * administrative; the clinical bucket is for the health information
-         * the intake carries.
+         * Outside `clinical` on purpose. A consent to be phoned about an
+         * enquiry is administrative; the clinical bucket is for the health
+         * information the intake carries.
          */
-        consents: marketingConsentBlock(payload.marketingConsent, stagedAt),
+        consents: contactConsentBlock(payload.contactConsent, stagedAt),
 
         /*
          * The same three lead fields, in the same names, as every other form.

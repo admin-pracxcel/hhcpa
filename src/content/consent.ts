@@ -1,72 +1,73 @@
 /**
- * The marketing consent on the contact and discharge forms.
+ * The enquiry-contact consent on the contact and discharge forms.
  *
- * ─── WHY THIS EXISTS, WHICH IS NOT THE REASON IT WAS ASKED FOR ─────────────
+ * ─── THIS IS NOT A MARKETING CONSENT ───────────────────────────────────────
  *
- * Added 2026-12-01 on Bilal's instruction, so Tellix can "automate follow ups
- * via sms/calls". Worth recording that the follow-up itself never needed it:
- * a message about the enquiry someone just submitted is the service they
- * asked for, not marketing. That is already covered twice over, by the
- * "We may text you about your enquiry." hint under every phone field and by
- * the Privacy Policy's AI-assisted communications section, which names
- * "phone, text message ... responding to enquiries and sending follow-up
- * messages".
+ * It says one thing: the person is happy to be contacted about the enquiry
+ * they just sent. Nothing here permits marketing, and nothing downstream may
+ * treat it as though it does.
  *
- * So this is a forward-looking consent. It banks permission for the day the
- * clinic actually markets, rather than gating anything happening today.
+ * It was a marketing consent for about an hour on 2026-12-01 and Bilal was
+ * right to take it back: Tellix follows up on enquiries, which is the service
+ * the person asked for, not promotion. Recorded because the distinction is
+ * the whole design.
  *
- * ⚠️ That distinction is load-bearing in the wording. Nothing here may imply
- * that a reply to an enquiry depends on ticking it — if a patient believes
- * service contact is conditional, they tick it to be safe, and the consent
- * stops meaning anything. Hence "will not affect my enquiry", stated rather
- * than implied.
+ * ⚠️ Hence `CONTACT_CONSENT_KEY`, and hence it is NOT "marketing". The quiz
+ * writes a real marketing consent to `consents.marketing.given` — see
+ * QUIZ_CONSENTS in content/quiz.ts — and if this wrote there too, the two
+ * would be indistinguishable in n8n. A campaign built later on
+ * `consents.marketing.given` would then market to people who agreed only to
+ * a reply about their enquiry. Keep the keys apart.
  *
- * ─── WHY IT NAMES CALLS ────────────────────────────────────────────────────
+ * ─── IT IS NOT LEGALLY REQUIRED, AND THAT IS WORTH KNOWING ─────────────────
  *
- * Messages and calls sit under different Acts. The Spam Act 2003 covers SMS
- * and email; telemarketing calls are the Do Not Call Register Act 2006, and
- * ringing a number on the register needs express consent. The quiz's
- * "I consent to receive marketing communications" never says phone or call,
- * so a reader ticking it has agreed to messages and nothing more. This names
- * both channels because the call consent is the one that cannot be
- * retrofitted later.
+ * Replying to someone who handed over their number in an enquiry form needs
+ * no tick. The Spam Act 2003 takes consent as inferred from the enquiry; the
+ * Do Not Call Register Act 2006 covers unsolicited telemarketing, which a
+ * call back about a person's own request is not. The site already discloses
+ * it twice: "We may text you about your enquiry." under every phone field,
+ * and the Privacy Policy's AI-assisted communications section.
  *
- * ⚠️ The site therefore has TWO marketing consent wordings: this one, and
- * `QUIZ_CONSENTS`' `marketing` entry in content/quiz.ts, which is older and
- * covers messages only. That is a real inconsistency and it is deliberate
- * only in the sense that changing a live quiz's consent text was not asked
- * for. Aligning them means bumping `CONSENT_VERSION` there; raise it with
- * Bilal rather than doing it quietly.
+ * So this exists because Tellix's automation keys on a flag, not because the
+ * law wants one. The cost is real and should not be forgotten: every person
+ * who does not notice the box gets no follow-up, and they wanted the
+ * follow-up. The better arrangement — follow up on every enquiry carrying a
+ * number, and keep a tick only for marketing — is a change at Tellix's end.
+ * Raised with Bilal 2026-12-01.
  *
- * ─── THE DISCHARGE FORM ────────────────────────────────────────────────────
- *
- * /discharge/ carries 15% off for transferring care. A consent checkbox on a
- * page with a discount is where consent stops being freely given, if a reader
- * cannot tell the two are unrelated. Flagged to Bilal on 2026-12-01 with the
- * option of extra separation; he chose the same treatment as the contact
- * form. The "will not affect my enquiry" clause is doing that work on its
- * own, which is why it is in the sentence rather than in a note beside it.
+ * ⚠️ Never pre-tick it to recover those leads. A box already ticked is not a
+ * consent, it is a default, and it would make the record worthless for the
+ * one job it has.
  */
 
 /**
- * Bumped whenever `MARKETING_CONSENT_LABEL` changes.
+ * Where the consent sits in the payload: `consents.enquiryContact`.
  *
- * Recorded against every submission that carries the consent, so a tick
- * banked today can be shown to be a tick against today's words. A consent
- * with no record of its wording is not a consent you can rely on.
- *
- * Separate from quiz.ts's `CONSENT_VERSION` because the two sets of wording
- * change independently. See the warning above.
+ * Deliberately beside the quiz's `marketing` rather than inside it. See the
+ * warning above before changing it, and tell Tellix if you do — this string
+ * is the integration contract.
  */
-export const MARKETING_CONSENT_VERSION = "2026-12-01";
-
-/** The field name the payload carries to n8n. */
-export const MARKETING_CONSENT_FIELD = "marketing_consent";
+export const CONTACT_CONSENT_KEY = "enquiryContact";
 
 /**
- * Names the sender, both channels, that it is optional, that it changes
- * nothing about the enquiry, and the opt-out. Every clause is load-bearing —
- * see the header before shortening it.
+ * Bumped whenever `CONTACT_CONSENT_LABEL` changes.
+ *
+ * Recorded against every submission that carries the consent, so a tick can
+ * be shown to be a tick against the words that were actually on screen. A
+ * consent with no record of its wording is not one you can rely on.
+ *
+ * Separate from quiz.ts's `CONSENT_VERSION`: different wording, different
+ * meaning, changes independently.
  */
-export const MARKETING_CONSENT_LABEL =
-  "I consent to receiving marketing by text message and phone call from Horizon Health Care Partners. This is optional, will not affect my enquiry, and I can opt out at any time.";
+export const CONTACT_CONSENT_VERSION = "2026-12-01";
+
+/** The checkbox's `name`, and the key the client sends. */
+export const CONTACT_CONSENT_FIELD = "contact_consent";
+
+/**
+ * Names the clinic, both channels, and the purpose — and stops there. It
+ * claims no permission beyond a reply about this enquiry, because none is
+ * wanted and none would be honest.
+ */
+export const CONTACT_CONSENT_LABEL =
+  "I'm happy for Horizon Health Care Partners to contact me about this enquiry by text message or phone call.";

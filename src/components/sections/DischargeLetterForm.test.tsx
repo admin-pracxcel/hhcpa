@@ -261,9 +261,9 @@ describe("discharge letter form", () => {
     expect(dialog.getAttribute("aria-labelledby")).toBe("hhcp-dlc-question");
   });
 
-  describe("the marketing consent", () => {
+  describe("the enquiry-contact consent", () => {
     const consent = () =>
-      screen.getByRole("checkbox", { name: /marketing by text message/i });
+      screen.getByRole("checkbox", { name: /contact me about this enquiry/i });
 
     const submitTransferring = async () => {
       complete();
@@ -285,7 +285,7 @@ describe("discharge letter form", () => {
       render(<DischargeLetterForm />);
       fill();
       const body = await submitTransferring();
-      expect(body.marketingConsent).toBe(false);
+      expect(body.contactConsent).toBe(false);
     });
 
     it("sends true when it is ticked", async () => {
@@ -293,7 +293,7 @@ describe("discharge letter form", () => {
       fill();
       fireEvent.click(consent());
       const body = await submitTransferring();
-      expect(body.marketingConsent).toBe(true);
+      expect(body.contactConsent).toBe(true);
     });
 
     it("keeps it out of the clinical intake", async () => {
@@ -301,19 +301,19 @@ describe("discharge letter form", () => {
       fill();
       fireEvent.click(consent());
       const body = await submitTransferring();
-      expect(JSON.stringify(body.intake)).not.toContain("marketing");
+      expect(JSON.stringify(body.intake)).not.toContain("onsent");
     });
 
-    it("says in words that it changes nothing about the enquiry", async () => {
+    it("asks only about this enquiry, never about marketing", async () => {
       /*
-       * This form carries a 15% offer. If a reader cannot tell the tick and
-       * the discount are unrelated, the consent is not freely given and is
-       * worth nothing — so the sentence has to say so itself.
+       * The sentence is the consent. If it ever grows to mention offers,
+       * news or promotions, it has become a marketing consent sitting on a
+       * form with a 15% discount attached, and it must not do that quietly.
        */
       render(<DischargeLetterForm />);
-      expect(consent().closest("label")?.textContent).toMatch(
-        /will not affect my enquiry/i,
-      );
+      const text = consent().closest("label")?.textContent ?? "";
+      expect(text).toMatch(/about this enquiry/i);
+      expect(text).not.toMatch(/marketing|offers|promotions|news/i);
     });
   });
 });

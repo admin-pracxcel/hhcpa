@@ -35,11 +35,8 @@ import { findCountry } from "@/content/countries";
 import { getLeadFields } from "@/lib/lead-fields";
 import { cn } from "@/lib/utils";
 import { PhoneField } from "./PhoneField";
-import { MarketingConsent } from "./MarketingConsent";
-import {
-  MARKETING_CONSENT_FIELD,
-  MARKETING_CONSENT_VERSION,
-} from "@/content/consent";
+import { ContactConsent } from "./ContactConsent";
+import { CONTACT_CONSENT_FIELD } from "@/content/consent";
 import { primeRecaptcha, recaptchaToken } from "@/lib/recaptcha";
 import { RecaptchaNotice } from "@/components/RecaptchaNotice";
 
@@ -306,10 +303,9 @@ export function ContactSection({
           company: value("company"),
           /* Optional, so an unticked box sends false rather than nothing —
              n8n needs to tell "declined" from "this form predates the
-             checkbox". The version travels with it so the tick can be shown
-             to be a tick against today's wording. */
-          marketingConsent: data.get(MARKETING_CONSENT_FIELD) !== null,
-          marketingConsentVersion: MARKETING_CONSENT_VERSION,
+             checkbox". The route stamps the version and the time; see
+             lib/consent-record.ts. */
+          contactConsent: data.get(CONTACT_CONSENT_FIELD) !== null,
           /* Lead country, source and page path — the same three every form
              sends. The date is stamped in the route, not here. */
           ...getLeadFields(),
@@ -480,12 +476,15 @@ export function ContactSection({
             Last thing before the button, which is where an optional consent
             belongs: the enquiry is already written by the time it is read, so
             it cannot be mistaken for something standing between the visitor
-            and sending. It sits below the phone field's "We may text you
-            about your enquiry." hint on purpose — that line says service
-            texts happen either way, this one says marketing only if asked
-            for, and the pair is what makes the tick mean anything.
+            and sending.
+
+            It restates the phone field's "We may text you about your
+            enquiry." hint rather than adding to it, and that is expected —
+            the hint is the disclosure, this is the tick Tellix needs to fire
+            on. See content/consent.ts on why the second one is an
+            integration requirement and not a legal one.
           */}
-          <MarketingConsent />
+          <ContactConsent />
 
           {/* Honeypot: no human sees it, bots fill everything. Hidden from
               assistive tech too, so nobody is asked to complete it. */}

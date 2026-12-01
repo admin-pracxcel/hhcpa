@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 import { POST } from "./route";
 import { REQUIRED_CONSENT_IDS } from "@/content/quiz";
-import { MARKETING_CONSENT_VERSION } from "@/content/consent";
+import { CONTACT_CONSENT_VERSION } from "@/content/consent";
 
 /*
  * Every form now posts a reCAPTCHA token and every route verifies it before
@@ -269,11 +269,12 @@ describe("second-stage submissions", () => {
     expect(response.status).toBe(400);
   });
 
-  describe("the discharge form's marketing consent", () => {
+  describe("the discharge form's enquiry-contact consent", () => {
     /* `sent()` is a Record<string, unknown>, so the nested block needs a
        shape before it can be read field by field. */
-    const marketing = () =>
-      (sent().consents as { marketing: Record<string, unknown> }).marketing;
+    const consent = () =>
+      (sent().consents as { enquiryContact: Record<string, unknown> })
+        .enquiryContact;
 
     const discharge = (extra: Record<string, unknown>) =>
       request({
@@ -285,35 +286,42 @@ describe("second-stage submissions", () => {
       });
 
     it("forwards a tick with the wording it was given against", async () => {
-      await POST(discharge({ marketingConsent: true }));
-      expect(marketing().given).toBe(true);
-      expect(marketing().version).toBe(MARKETING_CONSENT_VERSION);
-      expect(marketing().required).toBe(false);
+      await POST(discharge({ contactConsent: true }));
+      expect(consent().given).toBe(true);
+      expect(consent().version).toBe(CONTACT_CONSENT_VERSION);
+      expect(consent().required).toBe(false);
     });
 
     it("sends false when unticked, and refuses anything but a real true", async () => {
       await POST(discharge({}));
-      expect(marketing().given).toBe(false);
-      await POST(discharge({ marketingConsent: "true" }));
-      expect(marketing().given).toBe(false);
+      expect(consent().given).toBe(false);
+      await POST(discharge({ contactConsent: "true" }));
+      expect(consent().given).toBe(false);
     });
 
     it("ignores a version claimed by the browser", async () => {
       await POST(
         discharge({
-          marketingConsent: true,
-          marketingConsentVersion: "1999-01-01",
+          contactConsent: true,
+          contactConsentVersion: "1999-01-01",
         }),
       );
-      expect(marketing().version).toBe(MARKETING_CONSENT_VERSION);
+      expect(consent().version).toBe(CONTACT_CONSENT_VERSION);
+    });
+
+    it("never writes to the quiz's marketing key", async () => {
+      /* See the matching test on the contact route: merging the two keys is
+         how a reply-consent turns into a marketing list. */
+      await POST(discharge({ contactConsent: true }));
+      expect(sent().consents).not.toHaveProperty("marketing");
     });
 
     it("keeps the consent out of the clinical bucket", async () => {
       /* `clinical` is where the health information goes. A marketing
          consent is administrative and must not be filed with it. */
-      await POST(discharge({ marketingConsent: true }));
-      expect(JSON.stringify(sent().clinical)).not.toContain("marketing");
-      expect(marketing().given).toBe(true);
+      await POST(discharge({ contactConsent: true }));
+      expect(JSON.stringify(sent().clinical)).not.toContain("onsent");
+      expect(consent().given).toBe(true);
     });
   });
 
