@@ -579,9 +579,9 @@ export const QUIZ_STEPS: readonly QuizStep[] = [
      * to make that true.
      *
      * And the promise is the weaker offer regardless. Lifeline answers 24/7.
-     * This clinic answers 8am to 10pm. A callback tomorrow morning, offered to
-     * someone at 11pm, can make them wait instead of calling the service that
-     * would pick up now.
+     * This clinic answers until 8pm on a weekday and 6pm at the weekend. A
+     * callback tomorrow morning, offered to someone at 11pm, can make them
+     * wait instead of calling the service that would pick up now.
      *
      * If she ever wants follow-up instead, it needs a named recipient and a
      * response time from her first — see v2.2 Q20 — and the `safetyFlag`

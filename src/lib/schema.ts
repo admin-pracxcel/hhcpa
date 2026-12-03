@@ -132,22 +132,18 @@ export function buildSiteGraph() {
           "https://schema.org/Gynecologic",
           "https://schema.org/Psychiatric",
         ],
-        openingHoursSpecification: [
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday",
-              "Sunday",
-            ],
-            opens: CLINIC.opensAt,
-            closes: CLINIC.closesAt,
-          },
-        ],
+        /*
+         * One specification per block of days, mapped from CLINIC rather than
+         * written out: weekday and weekend close at different times, and the
+         * days were hard-coded here while the times came from the content
+         * file, which is the shape that lets the two disagree.
+         */
+        openingHoursSpecification: CLINIC.openingHours.map((block) => ({
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: block.days,
+          opens: block.opens,
+          closes: block.closes,
+        })),
         availableChannel: {
           "@type": "ServiceChannel",
           name: "Telehealth consultation",

@@ -44,8 +44,32 @@ describe("buildSiteGraph", () => {
        that a seven-file change the first time. */
     expect(org.telephone).toBe(CLINIC.phone);
     expect(org.contactPoint[0].telephone).toBe(CLINIC.phone);
-    expect(org.openingHoursSpecification[0].opens).toBe(CLINIC.opensAt);
-    expect(org.openingHoursSpecification[0].closes).toBe(CLINIC.closesAt);
+    /* One specification per block, in CLINIC's order, days included: the
+       days used to be hard-coded in schema.ts while the times were read from
+       here, so a weekend that closed earlier would have gone unsaid. */
+    expect(org.openingHoursSpecification).toHaveLength(
+      CLINIC.openingHours.length,
+    );
+    CLINIC.openingHours.forEach((block, index) => {
+      const spec = org.openingHoursSpecification[index];
+      expect(spec.opens).toBe(block.opens);
+      expect(spec.closes).toBe(block.closes);
+      expect(spec.dayOfWeek).toEqual(block.days);
+    });
+    /* Every day of the week is accounted for exactly once. */
+    expect(
+      CLINIC.openingHours.flatMap((block) => [...block.days]).sort(),
+    ).toEqual(
+      [
+        "Friday",
+        "Monday",
+        "Saturday",
+        "Sunday",
+        "Thursday",
+        "Tuesday",
+        "Wednesday",
+      ],
+    );
   });
 
   /*

@@ -35,10 +35,13 @@ export const CLINIC = {
   serviceArea: "Australia-wide telehealth",
   /**
    * Onboarding item 6 answered "8-10am - Monday to Sunday", which was ambiguous.
-   * The client confirmed 8am to 10pm on 2026-09-03, matching the live site, so
-   * the reading below is no longer provisional.
+   * The client confirmed 8am to 10pm every day on 2026-09-03.
+   *
+   * Narrowed to the split below on Bilal's instruction, 2026-12-03: weekdays
+   * close at 8pm, weekends at 6pm. It is two ranges now rather than one, which
+   * is why the prose carries both halves and `openingHours` has two entries.
    */
-  hours: "Monday to Sunday, 8am to 10pm AEST",
+  hours: "Monday to Friday 8am to 8pm, Saturday and Sunday 8am to 6pm AEST",
   /**
    * The same hours, set as a standalone line rather than as prose.
    *
@@ -48,10 +51,16 @@ export const CLINIC = {
    * footer. Neither reads well in the other's place, which is why this is a
    * second field and not a reformat of the first.
    *
+   * The semicolon separates the two day blocks, because the middot is already
+   * doing a job inside each one. The line wraps at narrow widths and always
+   * did — `.hhcp-ft-nap-row` holds its clock mark to flex-start for exactly
+   * that reason.
+   *
    * clinic.test.ts asserts the two carry the same times, so they cannot
    * drift apart silently.
    */
-  hoursDisplay: "Monday – Sunday · 8:00am – 10:00pm AEST",
+  hoursDisplay:
+    "Monday – Friday · 8:00am – 8:00pm; Saturday – Sunday · 8:00am – 6:00pm AEST",
   hoursProvisional: false,
   /*
    * The same hours again, in the 24-hour form `openingHoursSpecification`
@@ -59,9 +68,24 @@ export const CLINIC = {
    * clinic.test.ts asserts all three agree — the prose, the footer line and
    * these. Changing the hours means changing all three, and the test says so
    * rather than letting the structured data quietly keep the old times.
+   *
+   * One entry per block of days sharing the same times, which is the shape
+   * schema.org wants. This was a single `opensAt`/`closesAt` pair until
+   * 2026-12-03; a pair cannot say that Saturday closes two hours earlier, and
+   * structured data that contradicts the page is worse than none.
    */
-  opensAt: "08:00",
-  closesAt: "22:00",
+  openingHours: [
+    {
+      days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:00",
+      closes: "20:00",
+    },
+    {
+      days: ["Saturday", "Sunday"],
+      opens: "08:00",
+      closes: "18:00",
+    },
+  ],
 } as const;
 
 /**

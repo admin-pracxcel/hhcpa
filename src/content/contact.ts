@@ -5,9 +5,10 @@
  * MedicalOrganization, which the layout's site-wide MedicalClinic satisfies as
  * a subtype.
  *
- * Hours were ambiguous in onboarding ("8-10am - Monday to Sunday") and were
- * confirmed as 8am to 10pm on 2026-09-03. `clinic.ts` carries the confirmed
- * reading and this page shows it.
+ * Hours were ambiguous in onboarding ("8-10am - Monday to Sunday"), were
+ * confirmed as 8am to 10pm every day on 2026-09-03, and were narrowed to
+ * 8am-8pm weekdays / 8am-6pm weekends on 2026-12-03. `clinic.ts` carries them
+ * and this page shows what it carries.
  */
 
 import { CALL_CTA, CLINIC, EMERGENCY_LINE } from "./clinic";

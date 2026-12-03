@@ -16,23 +16,55 @@ describe("CLINIC", () => {
   });
 
   it("carries the confirmed business hours", () => {
-    expect(CLINIC.hours).toContain("8am to 10pm");
+    expect(CLINIC.hours).toContain("Monday to Friday 8am to 8pm");
+    expect(CLINIC.hours).toContain("Saturday and Sunday 8am to 6pm");
     expect(CLINIC.hoursProvisional).toBe(false);
   });
 
-  /* Two renderings of one fact: prose for mid-sentence, a line for the
-     footer. They must not drift apart. */
-  it("states the same hours in both forms", () => {
+  /*
+   * Three renderings of one fact: prose for mid-sentence, a line for the
+   * footer, and 24-hour times for the structured data. They must not drift
+   * apart — the structured data is the one nobody looks at, and a search
+   * engine quoting last month's closing time is the failure that goes
+   * unnoticed.
+   */
+  it("states the same hours in all three forms", () => {
     const times = (value: string) =>
       (value.toLowerCase().match(/\d{1,2}(?::\d{2})?\s?(?:am|pm)/g) ?? []).map(
         (time) => time.replace(":00", "").replace(/\s/g, ""),
       );
-    expect(times(CLINIC.hoursDisplay)).toEqual(times(CLINIC.hours));
-    expect(times(CLINIC.hours)).toEqual(["8am", "10pm"]);
-    for (const day of ["Monday", "Sunday", "AEST"]) {
+
+    /* "20:00" -> "8pm", so the structured times can be compared with the
+       two written forms rather than only with each other. */
+    const spoken = (clock: string) => {
+      const hour = Number(clock.slice(0, 2));
+      const suffix = hour < 12 ? "am" : "pm";
+      return `${hour % 12 === 0 ? 12 : hour % 12}${suffix}`;
+    };
+
+    const expected = ["8am", "8pm", "8am", "6pm"];
+    expect(times(CLINIC.hours)).toEqual(expected);
+    expect(times(CLINIC.hoursDisplay)).toEqual(expected);
+    expect(
+      CLINIC.openingHours.flatMap((block) => [
+        spoken(block.opens),
+        spoken(block.closes),
+      ]),
+    ).toEqual(expected);
+
+    for (const day of ["Monday", "Friday", "Saturday", "Sunday", "AEST"]) {
       expect(CLINIC.hoursDisplay).toContain(day);
       expect(CLINIC.hours).toContain(day);
     }
+  });
+
+  /* The split is the whole point of two blocks: weekdays run later. */
+  it("closes later on weekdays than at the weekend", () => {
+    const [weekday, weekend] = CLINIC.openingHours;
+    expect(weekday.days).toContain("Monday");
+    expect(weekend.days).toEqual(["Saturday", "Sunday"]);
+    expect(weekday.closes > weekend.closes).toBe(true);
+    expect(weekday.opens).toBe(weekend.opens);
   });
 });
 
