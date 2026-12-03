@@ -43,24 +43,36 @@ export const CLINIC = {
    */
   hours: "Monday to Friday 8am to 8pm, Saturday and Sunday 8am to 6pm AEST",
   /**
-   * The same hours, set as a standalone line rather than as prose.
+   * The same hours, set as standalone lines rather than as prose.
    *
    * Two forms because there are two jobs. `hours` is read inside a sentence —
    * NotFoundPanel and ThankYouPanel both splice it into one, where a middot
-   * would land mid-clause. `hoursDisplay` stands on its own line in the
-   * footer. Neither reads well in the other's place, which is why this is a
-   * second field and not a reformat of the first.
+   * would land mid-clause. `hoursDisplay` stands on its own in the footer.
+   * Neither reads well in the other's place, which is why this is a second
+   * field and not a reformat of the first.
    *
-   * The semicolon separates the two day blocks, because the middot is already
-   * doing a job inside each one. The line wraps at narrow widths and always
-   * did — `.hhcp-ft-nap-row` holds its clock mark to flex-start for exactly
-   * that reason.
+   * One line per block of days, not one string that wraps. A wrap breaks
+   * wherever the column happens to run out, which put "Saturday" at the end
+   * of the first line at some widths; these two always break between the
+   * blocks. The footer renders them under a single clock mark, because this
+   * is one fact in two lines rather than two facts.
+   *
+   * ⚠️ Each line names AEST. It reads repetitive here and does not read
+   * repetitive in the footer, where the two sit stacked and a reader takes in
+   * whichever line is theirs. A timezone on the second line only would leave
+   * the weekday hours without one.
+   *
+   * Days are written out, matching `hours` — nothing on this site abbreviates
+   * a day, and clinic.test.ts asserts both forms name the same ones, which an
+   * abbreviated footer would break.
    *
    * clinic.test.ts asserts the two carry the same times, so they cannot
    * drift apart silently.
    */
-  hoursDisplay:
-    "Monday – Friday · 8:00am – 8:00pm; Saturday – Sunday · 8:00am – 6:00pm AEST",
+  hoursDisplay: [
+    "Monday – Friday · 8:00am – 8:00pm AEST",
+    "Saturday – Sunday · 8:00am – 6:00pm AEST",
+  ],
   hoursProvisional: false,
   /*
    * The same hours again, in the 24-hour form `openingHoursSpecification`

@@ -43,8 +43,9 @@ describe("CLINIC", () => {
     };
 
     const expected = ["8am", "8pm", "8am", "6pm"];
+    const display = CLINIC.hoursDisplay.join(" ");
     expect(times(CLINIC.hours)).toEqual(expected);
-    expect(times(CLINIC.hoursDisplay)).toEqual(expected);
+    expect(times(display)).toEqual(expected);
     expect(
       CLINIC.openingHours.flatMap((block) => [
         spoken(block.opens),
@@ -53,8 +54,34 @@ describe("CLINIC", () => {
     ).toEqual(expected);
 
     for (const day of ["Monday", "Friday", "Saturday", "Sunday", "AEST"]) {
-      expect(CLINIC.hoursDisplay).toContain(day);
+      expect(display).toContain(day);
       expect(CLINIC.hours).toContain(day);
+    }
+  });
+
+  /*
+   * One display line per block of days, each one complete on its own.
+   *
+   * The footer stacks these under a single clock mark. A reader takes in
+   * whichever line is theirs, so a line that named no timezone — or a third
+   * line, or one line carrying both blocks and wrapping where the column ran
+   * out — is the thing this pins against.
+   */
+  it("gives the footer one complete line per block of days", () => {
+    expect(CLINIC.hoursDisplay).toHaveLength(CLINIC.openingHours.length);
+    for (const line of CLINIC.hoursDisplay) {
+      expect(line).toContain("AEST");
+      expect(line).toMatch(/^\w+day – \w+day · /);
+      expect(line.match(/\d{1,2}:\d{2}(?:am|pm)/g)).toHaveLength(2);
+    }
+  });
+
+  /* Days are written out everywhere. Nothing on this site says "Mon". */
+  it("never abbreviates a day name", () => {
+    for (const value of [CLINIC.hours, ...CLINIC.hoursDisplay]) {
+      expect(value).not.toMatch(
+        /\b(?:Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)\b/,
+      );
     }
   });
 

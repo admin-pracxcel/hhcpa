@@ -282,6 +282,17 @@ const STYLES = `
   margin-top: 2px;
 }
 
+/*
+ * The weekday and weekend hours, one line each. 2px holds them as a pair:
+ * tighter than the 8px between NAP items, loose enough to read as two lines
+ * rather than one that wrapped.
+ */
+.hhcp-ft-nap-hours {
+  display: flex;
+  flex-direction: column;
+  row-gap: 2px;
+}
+
 .hhcp-ft-nap a {
   color: var(--hhcp-action-light, #baf8d9);
   transition: all 0.3s linear;
@@ -755,7 +766,12 @@ export function SiteFooter({ className }: SiteFooterProps) {
               </li>
               <li className="hhcp-ft-nap-row">
                 <ClockIcon className="hhcp-ft-nap-icon" />
-                <span>{CLINIC.hoursDisplay}</span>
+                {/* One mark for both lines: the hours are one fact. */}
+                <span className="hhcp-ft-nap-hours">
+                  {CLINIC.hoursDisplay.map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </span>
               </li>
               <li>{CLINIC.legalName}</li>
               <li>ABN {CLINIC.abn}</li>
