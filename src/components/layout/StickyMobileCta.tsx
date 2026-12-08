@@ -13,16 +13,24 @@ import { CLINIC } from "@/content/clinic";
  *
  * This is `position: fixed` only — no scroll listener, no IntersectionObserver.
  * See AGENTS.md.
+ *
+ * ⚠️ The right padding is not symmetrical with the left, and it is not a
+ * style choice. The Tellix chat launcher is fixed to the bottom-right corner
+ * of the viewport and sat on top of the Call us button, so a tap on the right
+ * end of this bar opened the chat instead of dialling. `--hhcp-chat-launcher-w`
+ * holds that corner clear. Both buttons are narrower for it, which is why
+ * Call us sizes to its text rather than taking an equal half — at 390px two
+ * equal halves put "Book a consultation" onto two lines.
  */
 export function StickyMobileCta() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--hhcp-sticky-cta-h)] items-center gap-2 border-t border-[color:var(--hhcp-base-20)] bg-[color:var(--hhcp-white)] px-3 min-[768px]:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--hhcp-sticky-cta-h)] items-center gap-2 border-t border-[color:var(--hhcp-base-20)] bg-[color:var(--hhcp-white)] pl-3 pr-[var(--hhcp-chat-launcher-w)] min-[768px]:hidden">
       <a href="/quiz/" className="hhcp-btn flex-1 text-center">
         Book a consultation
       </a>
       <a
         href={CLINIC.phoneHref}
-        className="flex-1 rounded-[var(--hhcp-radius-pill)] border border-[color:var(--hhcp-primary)] py-3 text-center font-dm-sans text-[length:var(--hhcp-text-s)] font-medium text-[color:var(--hhcp-primary)]"
+        className="shrink-0 rounded-[var(--hhcp-radius-pill)] border border-[color:var(--hhcp-primary)] px-4 py-3 text-center font-dm-sans text-[length:var(--hhcp-text-s)] font-medium text-[color:var(--hhcp-primary)]"
       >
         Call us
       </a>
