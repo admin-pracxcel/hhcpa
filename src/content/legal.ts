@@ -53,11 +53,17 @@
  *      quotes a different "7": seven days to clear deleted enquiries from
  *      backups, seven years to keep client files. A patient reading straight
  *      through will not see which is which.
- *   5. The addition describes "website chat". There is no chat on this site:
- *      no widget in this repository and nothing but GTM and LegitScript
- *      loading on the live pages. If the chat is planned rather than running,
- *      the policy is describing a collection that does not happen — the same
- *      class of false statement as item 1, in the other direction.
+ *   5. RESOLVED 2026-12-08. The addition describes "website chat", and until
+ *      that date there was none: no widget in this repository and nothing but
+ *      GTM and LegitScript loading on the live pages, so the policy described
+ *      a collection that did not happen. The Tellix widget is now in the root
+ *      layout and the sentence is true.
+ *
+ *      Two clauses below now have something to be measured against, so they
+ *      are worth re-reading rather than assuming: "that processing takes
+ *      place in Australia", and "those chat and text contents are not used to
+ *      train AI models". Both are statements about Tellix's infrastructure
+ *      that this repository cannot verify and the policy asserts as fact.
  */
 
 export type LegalBlock =

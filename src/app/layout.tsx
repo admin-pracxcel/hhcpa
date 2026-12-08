@@ -127,6 +127,46 @@ export const metadata: Metadata = {
  */
 const GTM_ID = "GTM-5JFZMNLQ";
 
+/**
+ * Tellix web chat — Haad's widget, Ranjeeta's client id. Confirmed by her and
+ * added on Bilal's instruction, 2026-12-08.
+ *
+ * ⚠️ The src is NOT the URL that was handed over. That one was a Gmail link
+ * wrapper — `google.com/url?q=…&source=gmail&ust=1796792701764000` — which
+ * serves an HTML interstitial, not JavaScript, and carries a timestamp that
+ * expires. Copying it in verbatim would have shipped a chat that never loads.
+ * This is the URL it pointed at, and the widget's own header documents this
+ * exact embed: src plus `data-client`.
+ *
+ * `lazyOnload` rather than GTM's `afterInteractive`: 106KB that draws a
+ * launcher in the corner is not wanted in front of anything the visitor came
+ * to read. Nothing on the page depends on it.
+ *
+ * Two things about this widget are worth knowing before changing anything:
+ *
+ *   - It asks `GET /chat/available` before it draws a launcher, so whether a
+ *     bubble appears at all is Ranjeeta's switch at Tellix, not this line.
+ *   - Its UI lives in a shadow root with an `all: initial` host reset, so it
+ *     cannot inherit or break this site's CSS. The only way it can collide
+ *     with the page is positionally — it is fixed bottom-right, which is
+ *     where the mobile CTA bar also lives.
+ *
+ * ─── ⚠️ THIS IS A HEALTH SITE ──────────────────────────────────────────────
+ *
+ * The same rule as the container above, for the same reason: on this site a
+ * URL is a condition. `/mens-health/erectile-dysfunction/` says what the
+ * person typing into that chat box is seeking care for.
+ *
+ * As shipped the widget sends no page context — it holds `leadCookies: null`
+ * until the server names cookies to read, and sends nothing without it. If
+ * "lead context" is ever switched on for this client, `page_url` and the
+ * named cookies go to Tellix with every message. That is a disclosure of
+ * health information and it is Ranjeeta's call to make knowingly, not a
+ * setting to discover later.
+ */
+const TELLIX_WIDGET_SRC = "https://api.tellixai.com/widget.js";
+const TELLIX_CLIENT_ID = "89131950-b2c7-40c2-8a46-c54b57a86c77";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -164,6 +204,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         */}
         <JsonLd data={buildSiteGraph()} />
         {children}
+        {/* Last: an overlay on top of the page, not part of it. */}
+        <Script
+          id="tellix-chat"
+          src={TELLIX_WIDGET_SRC}
+          data-client={TELLIX_CLIENT_ID}
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );
