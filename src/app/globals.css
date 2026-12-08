@@ -220,16 +220,25 @@
      subtracts it from its own height. */
   --hhcp-sticky-cta-h: 73px;
 
-  /* Space the fixed CTA bar leaves clear on its right for the Tellix chat
-     launcher: a 48px bubble inset 16px from the viewport edge, plus 12px so
-     the Call us button does not run up against it.
+  /* The Tellix chat launcher, measured off the live widget: a 48px bubble
+     inset 16px from the bottom-right corner of the viewport.
 
-     The launcher is position:fixed from inside the widget's shadow root, and
-     the widget seals its host with an inline `all: initial !important`, so
-     nothing on this side can move it — see the note in app/layout.tsx. The
-     bar gets out of its way instead. If Tellix ever grows a bottom-offset
-     setting, this goes back to px-3 and the launcher moves above the bar. */
-  --hhcp-chat-launcher-w: 76px;
+     Measured rather than configured, because the widget offers no size or
+     position setting — it is position:fixed from inside its own shadow root
+     and seals its host with an inline `all: initial !important`, so nothing
+     on this side can move it. See the note in app/layout.tsx.
+
+     Two things read these. The CTA bar reserves `-w` on its right so the
+     launcher does not land on the Call us button, and both bar buttons take
+     `-size` as their height so the row sits level with the bubble. If Tellix
+     ever grows a bottom-offset setting, the launcher moves above the bar and
+     the bar goes back to px-3 with its own button height. */
+  --hhcp-chat-launcher-size: 48px;
+  --hhcp-chat-launcher-inset: 16px;
+  /* The bubble, its inset, and 12px so Call us does not run up against it. */
+  --hhcp-chat-launcher-w: calc(
+    var(--hhcp-chat-launcher-size) + var(--hhcp-chat-launcher-inset) + 12px
+  );
 
   /* Footprint of the pinned header once its announcement strip has furled
      away — the white pill plus the gap above it. Declared here so anything

@@ -21,16 +21,31 @@ import { CLINIC } from "@/content/clinic";
  * holds that corner clear. Both buttons are narrower for it, which is why
  * Call us sizes to its text rather than taking an equal half — at 390px two
  * equal halves put "Book a consultation" onto two lines.
+ *
+ * Both buttons stand `--hhcp-chat-launcher-size` tall so the row sits level
+ * with the bubble beside it, and both are anchored to the bottom of the bar
+ * by the launcher's own inset rather than centred in it — centred, they came
+ * out 4px below the bubble, which is just enough to read as crooked when the
+ * three sit in a row. Taking both numbers from the launcher's tokens makes
+ * them line up by construction instead of by coincidence.
+ *
+ * The height is set here, on these two instances, and NOT on `.hhcp-btn`:
+ * that class is the site's pill button and is 36px tall in every hero and
+ * CTA band on the site. Raising it in globals.css to tidy this one bar would
+ * resize every button on every page.
  */
 export function StickyMobileCta() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--hhcp-sticky-cta-h)] items-center gap-2 border-t border-[color:var(--hhcp-base-20)] bg-[color:var(--hhcp-white)] pl-3 pr-[var(--hhcp-chat-launcher-w)] min-[768px]:hidden">
-      <a href="/quiz/" className="hhcp-btn flex-1 text-center">
+    <div className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--hhcp-sticky-cta-h)] items-end gap-2 border-t border-[color:var(--hhcp-base-20)] bg-[color:var(--hhcp-white)] pb-[var(--hhcp-chat-launcher-inset)] pl-3 pr-[var(--hhcp-chat-launcher-w)] min-[768px]:hidden">
+      <a
+        href="/quiz/"
+        className="hhcp-btn h-[var(--hhcp-chat-launcher-size)] flex-1 text-center"
+      >
         Book a consultation
       </a>
       <a
         href={CLINIC.phoneHref}
-        className="shrink-0 rounded-[var(--hhcp-radius-pill)] border border-[color:var(--hhcp-primary)] px-4 py-3 text-center font-dm-sans text-[length:var(--hhcp-text-s)] font-medium text-[color:var(--hhcp-primary)]"
+        className="inline-flex h-[var(--hhcp-chat-launcher-size)] shrink-0 items-center justify-center rounded-[var(--hhcp-radius-pill)] border border-[color:var(--hhcp-primary)] px-4 text-center font-dm-sans text-[length:var(--hhcp-text-s)] font-medium text-[color:var(--hhcp-primary)]"
       >
         Call us
       </a>
